@@ -156,6 +156,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Courier 
   border-top:2px solid; border-color:#dfdfdf #808080 #808080 #dfdfdf;
   display:none; align-items:center; padding:2px; gap:2px; z-index:100;
   box-shadow: inset 0 1px 0 #ffffff;
+  min-height: 28px;
 }
 
 .start-button {
@@ -492,6 +493,10 @@ html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Courier 
     max-height: 95vh !important;
   }
   
+  #taskbar {
+    display: flex !important;
+  }
+  
   .desktop-icon {
     width: 60px;
     font-size: 9px;
@@ -511,6 +516,13 @@ html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Courier 
   
   #taskbar {
     height: 32px !important;
+    display: flex !important;
+    position: absolute !important;
+    bottom: 0 !important;
+  }
+  
+  #desktop {
+    padding-bottom: 32px !important;
   }
   
   .start-button {
@@ -522,7 +534,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Courier 
   .taskbar-btn {
     padding: 3px 5px;
     font-size: 9px;
-    max-width: 80px;
+    max-width: 100px;
   }
   
   .clock {
@@ -585,15 +597,15 @@ html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Courier 
   }
   
   .snake-btn {
-    padding: 8px;
-    min-width: 40px;
-    height: 40px;
+    padding: 10px;
+    min-width: 45px;
+    height: 45px;
     font-size: 12px;
   }
   
   .mem-card {
-    width: 60px;
-    height: 60px;
+    width: 65px;
+    height: 65px;
     font-size: 24px;
   }
   
@@ -612,6 +624,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Courier 
   
   .classic-input {
     font-size: 12px;
+    padding: 6px;
   }
   
   .login-window {
@@ -620,16 +633,16 @@ html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Courier 
   }
   
   .photo-grid {
-    grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(75px, 1fr));
   }
   
   .fe-sidebar {
-    width: 100px;
-    min-width: 100px;
+    width: 120px;
+    min-width: 120px;
   }
   
   .fe-item {
-    width: 70px;
+    width: 75px;
   }
   
   .start-menu {
@@ -641,8 +654,18 @@ html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Courier 
   html, body { font-size: 12px; }
   
   #taskbar {
-    height: 36px !important;
-    gap: 1px;
+    height: 40px !important;
+    gap: 2px;
+    display: flex !important;
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    z-index: 100 !important;
+  }
+  
+  #desktop {
+    padding-bottom: 40px !important;
   }
   
   .start-button {
@@ -652,25 +675,29 @@ html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Courier 
   }
   
   .taskbar-btn {
-    padding: 4px 4px;
+    padding: 4px 6px;
     font-size: 8px;
-    max-width: 60px;
+    max-width: 75px;
+    height: 32px;
+    display: flex;
+    align-items: center;
   }
   
   .clock {
     font-size: 8px;
-    padding: 2px 3px;
-    min-width: 50px;
+    padding: 3px 4px;
+    min-width: 55px;
   }
   
   .tray-section {
     gap: 2px;
-    padding: 2px 3px;
+    padding: 2px 4px;
   }
   
   .tray-icon {
-    font-size: 10px;
-    min-width: 16px;
+    font-size: 11px;
+    min-width: 18px;
+    padding: 0 2px;
   }
   
   .classic-window {
@@ -679,75 +706,103 @@ html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Courier 
     max-height: 100vh !important;
     left: 0 !important;
     top: 0 !important;
-    bottom: 0 !important;
+    bottom: auto !important;
     border-radius: 0 !important;
+    position: fixed !important;
+    z-index: 60 !important;
   }
   
   .window-body {
     max-height: calc(100vh - 100px);
+    overflow-y: auto;
+  }
+  
+  /* Hide desktop icons on mobile - use taskbar instead */
+  #icon-layer {
+    display: none !important;
   }
   
   .desktop-icon {
-    display: none;
+    display: none !important;
   }
   
   #login-screen {
-    padding: 20px;
+    padding: 10px;
   }
   
   .login-window {
     width: 100vw;
     max-width: 100%;
     border-radius: 0;
+    margin: 0;
   }
   
   .login-form {
-    padding: 12px;
+    padding: 10px;
+  }
+  
+  .login-title-bar {
+    font-size: 10px;
   }
   
   .form-group {
-    margin-bottom: 10px;
+    margin-bottom: 8px;
+  }
+  
+  .form-label {
+    font-size: 9px;
   }
   
   .button-group {
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
   }
   
   .classic-button {
     width: 100%;
-    margin: 4px 0;
+    margin: 2px 0;
+    padding: 6px 8px;
+    font-size: 10px;
+  }
+  
+  .classic-input {
+    font-size: 14px;
+    padding: 6px;
   }
   
   .title-bar {
     font-size: 9px;
-    padding: 2px 3px;
+    padding: 2px;
   }
   
   .window-button {
-    width: 13px;
-    height: 11px;
-    font-size: 8px;
-    margin: 0 2px;
+    width: 12px;
+    height: 10px;
+    font-size: 7px;
+    margin: 0 1px;
   }
   
   .title-bar-text {
-    font-size: 9px;
-    padding: 1px;
+    font-size: 8px;
+  }
+  
+  .window-footer {
+    font-size: 8px;
+    height: 18px;
   }
   
   .fe-toolbar {
     flex-wrap: wrap;
-    gap: 3px;
+    gap: 2px;
   }
   
   .fe-addr {
-    font-size: 9px;
-    padding: 2px 3px;
+    font-size: 8px;
+    padding: 2px;
   }
   
   .fe-sidebar {
-    display: none;
+    display: none !important;
   }
   
   .fe-main {
@@ -755,106 +810,120 @@ html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Courier 
   }
   
   .fe-item {
-    width: 60px;
-    padding: 4px 2px;
+    width: 50px;
+    padding: 3px;
+  }
+  
+  .fe-item-icon {
+    font-size: 18px;
   }
   
   .snake-btn {
-    padding: 6px;
-    min-width: 35px;
-    height: 35px;
-    font-size: 11px;
+    padding: 8px;
+    min-width: 40px;
+    height: 40px;
+    font-size: 12px;
   }
   
   .mem-card {
-    width: 50px;
-    height: 50px;
+    width: 55px;
+    height: 55px;
     font-size: 20px;
   }
   
-  .mem-grid {
-    gap: 4px !important;
-    padding: 6px !important;
-  }
-  
   .game-score {
-    font-size: 9px;
-    padding: 2px 4px;
+    font-size: 8px;
+    padding: 2px;
   }
   
   .game-overlay-title {
-    font-size: 16px;
+    font-size: 14px;
   }
   
   .game-overlay-sub {
-    font-size: 10px;
+    font-size: 9px;
   }
   
   .game-btn {
-    padding: 4px 10px;
-    font-size: 10px;
+    padding: 4px 8px;
+    font-size: 9px;
   }
   
   .modal-window {
     width: 100vw !important;
     border-radius: 0;
+    max-height: 90vh !important;
   }
   
   .modal-content {
-    max-height: 60vh;
+    max-height: 65vh;
     font-size: 9px;
+    padding: 8px;
   }
   
   .modal-buttons {
-    padding: 6px;
+    padding: 4px;
   }
   
   .photo-grid {
-    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
-    gap: 4px;
-    padding: 4px;
+    grid-template-columns: repeat(auto-fill, minmax(65px, 1fr));
+    gap: 3px;
+    padding: 3px;
   }
   
   .photo-thumb {
     font-size: 28px;
+    border: 1px solid #9040c0;
   }
   
   .photo-large {
-    font-size: 80px;
+    font-size: 70px;
+  }
+  
+  .photo-info {
+    font-size: 8px;
   }
   
   .start-menu {
-    width: 160px !important;
-    bottom: 36px !important;
+    width: 150px !important;
+    bottom: 40px !important;
   }
   
   .start-item {
     padding: 3px 6px;
-    font-size: 10px;
+    font-size: 9px;
   }
   
   .widget-panel {
-    padding: 4px;
+    padding: 3px;
     margin: 2px 0;
+    font-size: 9px;
+  }
+  
+  .widget-title {
+    font-size: 8px;
   }
   
   .terminal-output {
-    height: 80px;
-    font-size: 9px;
+    height: 100px;
+    font-size: 8px;
+    line-height: 1.4;
   }
   
   #notepad-text {
-    height: 150px;
+    height: 180px;
+    font-size: 11px;
+  }
+  
+  .file-item {
+    padding: 6px;
+    margin: 3px 0;
     font-size: 10px;
   }
   
-  .form-label {
-    font-size: 9px;
-  }
-  
-  .classic-input {
-    font-size: 11px;
-    padding: 3px 3px;
+  .hidden-file {
+    padding: 6px;
+    font-size: 10px;
   }
 }
 
@@ -1704,7 +1773,14 @@ function buildIcons() {
     el.style.top = ic.top + 'px';
     el.style.left = ic.left + 'px';
     el.innerHTML = `<span class="desktop-icon-img">${ic.icon}</span><div class="desktop-icon-label">${ic.label}</div>`;
-    el.ondblclick = () => showWindow(ic.id);
+    // Single click for mobile, double-click for desktop
+    const isMobile = window.innerWidth < 768;
+    if (isMobile) {
+      el.onclick = () => showWindow(ic.id);
+    } else {
+      el.ondblclick = () => showWindow(ic.id);
+      el.style.cursor = 'pointer';
+    }
     layer.appendChild(el);
   });
 }
