@@ -3,1244 +3,2537 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ORDER OS // LOST STAR NODE</title>
+<title>LOST STAR NODE - Secure Terminal</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;}
-html,body{width:100%;height:100%;overflow:hidden;}
-body{font-family:'Courier New',monospace;background:#000;color:#7ab8d4;user-select:none;}
-#os-root{width:100vw;height:100vh;background:#020408;position:relative;overflow:hidden;}
-#os-root::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.1) 2px,rgba(0,0,0,0.1) 4px);pointer-events:none;z-index:9000;}
-#os-root::after{content:'';position:fixed;inset:0;box-shadow:inset 0 0 120px rgba(0,0,0,0.7);pointer-events:none;z-index:9001;}
-#wallpaper{position:absolute;inset:0;background:radial-gradient(ellipse at 20% 30%,rgba(10,25,50,0.8) 0%,transparent 60%),radial-gradient(ellipse at 80% 70%,rgba(5,15,35,0.9) 0%,transparent 60%),linear-gradient(135deg,#020408 0%,#040810 50%,#020408 100%);}
-#wallpaper-text{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:52px;color:rgba(15,35,60,0.4);letter-spacing:10px;white-space:nowrap;pointer-events:none;}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Courier New', monospace; }
 
-/* LOGIN */
-#screen-login{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#010204;z-index:500;padding:20px;}
-.login-top{text-align:center;margin-bottom:36px;}
-.order-logo{font-size:11px;letter-spacing:6px;color:#0f3050;margin-bottom:6px;}
-.order-name{font-size:28px;letter-spacing:12px;color:#1a5a8a;margin-bottom:8px;}
-.order-sub{font-size:9px;letter-spacing:4px;color:#0a2030;}
-.login-box{border:1px solid #0f2535;padding:30px 40px;background:#04080f;width:380px;max-width:90vw;}
-.login-box h3{font-size:10px;letter-spacing:4px;color:#1a5a8a;margin-bottom:22px;text-align:center;}
-.login-field{margin-bottom:14px;}
-.login-field label{display:block;font-size:9px;letter-spacing:3px;color:#1a4060;margin-bottom:6px;}
-.login-field input{width:100%;background:#020408;border:1px solid #0f2535;color:#7ab8d4;padding:9px 12px;font-family:'Courier New',monospace;font-size:12px;outline:none;}
-.login-field input:focus{border-color:#2d6e96;}
-.login-btn{width:100%;background:#050e1c;border:1px solid #1a5a8a;color:#4a9abf;padding:10px;font-family:'Courier New',monospace;font-size:10px;letter-spacing:4px;cursor:pointer;margin-top:6px;}
-.login-btn:hover{background:#081525;color:#7ab8d4;}
-.login-err{font-size:10px;color:#7a1e1e;text-align:center;margin-top:12px;height:16px;}
-.login-hint{font-size:9px;color:#0f2535;text-align:center;margin-top:8px;letter-spacing:1px;}
+#root { width: 100vw; height: 100vh; overflow: hidden; position: relative; }
 
-/* BOOT */
-#screen-boot{position:absolute;inset:0;display:none;flex-direction:column;align-items:flex-start;justify-content:center;background:#010204;padding:60px;z-index:400;overflow-y:auto;}
-.boot-log{width:100%;max-width:560px;font-size:11px;line-height:2.1;}
-.boot-bar-outer{width:560px;max-width:90%;margin-top:20px;border:1px solid #0f2535;height:8px;background:#010204;}
-.boot-bar-fill{height:100%;width:0%;background:linear-gradient(90deg,#0f3050,#2d6e96);transition:width 0.2s;}
+/* === ANIMATED BACKGROUNDS === */
+#desktop-bg {
+  position: absolute; inset: 0;
+  transition: background 1s ease;
+  z-index: 0;
+}
 
-/* DESKTOP */
-#screen-desktop{position:absolute;inset:0;display:none;}
-#desktop-icons{position:absolute;top:18px;left:18px;display:flex;flex-direction:column;gap:8px;z-index:10;}
-.dsk-icon{width:78px;height:78px;background:rgba(4,12,24,0.9);border:1px solid #0f2535;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;gap:6px;transition:all 0.2s;}
-.dsk-icon:hover{border-color:#2d6e96;background:rgba(8,20,40,0.95);box-shadow:0 0 18px rgba(20,60,100,0.4);}
-.ico-sym{font-size:20px;color:#1a5a8a;}
-.dsk-icon:hover .ico-sym{color:#4a9abf;}
-.ico-lbl{font-size:7px;letter-spacing:2px;color:#1a4060;text-align:center;}
-.dsk-icon:hover .ico-lbl{color:#4a9abf;}
+/* TECHNICIAN background - cold industrial blue, particle grid */
+.bg-tech {
+  background: linear-gradient(135deg, #020b18 0%, #041428 40%, #020810 100%);
+}
 
-/* TASKBAR */
-#taskbar{position:absolute;bottom:0;left:0;right:0;height:38px;background:rgba(4,8,16,0.97);border-top:1px solid #0f2535;display:flex;align-items:center;justify-content:space-between;padding:0 12px;z-index:200;}
-.tb-start{background:rgba(8,20,40,0.9);border:1px solid #1a3a52;color:#4a9abf;padding:5px 14px;font-family:'Courier New',monospace;font-size:10px;cursor:pointer;}
-.tb-start:hover{border-color:#2d6e96;}
-.tb-right{display:flex;align-items:center;gap:16px;}
-#tb-status{font-size:9px;color:#0f3050;letter-spacing:2px;}
-#tb-clock{font-size:10px;color:#1a5a8a;min-width:80px;text-align:right;}
+/* SCIENTIST background - deep purple/teal, organic feel */
+.bg-sci {
+  background: linear-gradient(135deg, #0a0014 0%, #1a0030 40%, #001420 100%);
+}
 
-/* WINDOWS */
-.win{position:absolute;background:rgba(4,8,18,0.97);border:1px solid #0f2535;display:none;flex-direction:column;min-width:300px;z-index:50;box-shadow:0 8px 40px rgba(0,0,0,0.8);max-height:88vh;}
-.win-titlebar{background:rgba(3,6,14,0.98);border-bottom:1px solid #0f2535;padding:6px 10px;cursor:move;display:flex;justify-content:space-between;align-items:center;user-select:none;flex-shrink:0;}
-.win-title-text{font-size:9px;letter-spacing:3px;color:#1a5a8a;}
-.win-ctrl{width:18px;height:18px;border:1px solid #0f2535;background:none;cursor:pointer;font-size:9px;color:#2d5a78;display:flex;align-items:center;justify-content:center;font-family:'Courier New',monospace;flex-shrink:0;}
-.win-ctrl:hover{border-color:#7a1e1e;color:#c04040;background:rgba(40,5,5,0.4);}
-.win-body{padding:14px;overflow-y:auto;flex:1;font-size:12px;scrollbar-width:thin;scrollbar-color:#0f2535 #020408;}
-.win-statusbar{background:rgba(2,5,12,0.9);border-top:1px solid #080e1e;padding:4px 10px;font-size:9px;color:#0f3050;letter-spacing:2px;display:flex;justify-content:space-between;flex-shrink:0;}
+/* Animated canvas overlay */
+#bg-canvas {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+}
 
-/* ENDING */
-#ending-screen{position:fixed;inset:0;background:#000;z-index:10000;display:none;flex-direction:column;align-items:center;justify-content:center;overflow-y:auto;padding:40px 20px;}
-.ending-container{max-width:900px;text-align:center;width:100%;}
-.ending-line{font-size:13px;color:#7a30b0;letter-spacing:2px;line-height:2.8;margin-bottom:8px;opacity:0;animation:endFadeIn 0.8s forwards;}
-@keyframes endFadeIn{from{opacity:0;}to{opacity:1;}}
-.ending-button{margin-top:40px;padding:12px 30px;background:#050e1c;border:1px solid #7a2090;color:#b060e0;font-family:'Courier New',monospace;font-size:12px;letter-spacing:3px;cursor:pointer;}
-.ending-button:hover{border-color:#b060e0;color:#e080ff;}
+/* === LOGIN SCREEN === */
+#login-screen {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000;
+  background: linear-gradient(135deg, #020b18 0%, #041428 50%, #020810 100%);
+}
 
-/* PROGRESS HUD */
-#prog-hud{position:absolute;bottom:48px;right:16px;width:200px;background:rgba(4,8,16,0.97);border:1px solid #0f2535;padding:8px;display:none;z-index:150;}
-.prog-label{font-size:8px;color:#0f3050;letter-spacing:2px;margin-bottom:4px;}
-.prog-fill{width:100%;height:4px;background:#020408;border:1px solid #080e1e;}
-.prog-inner{height:100%;width:0%;background:linear-gradient(90deg,#1a5a8a,#7a30b0);transition:width 0.3s;}
-.prog-text{font-size:9px;color:#1a5a8a;margin-top:4px;text-align:center;}
+.login-window {
+  width: 400px;
+  background: #c0c0c0;
+  border: 2px solid; border-color: #dfdfdf #808080 #808080 #dfdfdf;
+  box-shadow: 8px 8px 24px rgba(0,0,0,0.8), 1px 1px 0 #fff inset;
+  animation: slideIn 0.5s ease-out;
+}
 
-/* ARCHIVE */
-.archive-item{padding:8px 10px;cursor:pointer;border:1px solid #080e1e;font-size:10px;color:#2d6e96;margin-bottom:3px;background:rgba(4,10,20,0.5);display:flex;justify-content:space-between;align-items:center;}
-.archive-item:hover{background:rgba(8,20,45,0.8);border-color:#1a3a52;color:#7ab8d4;}
-.tag{font-size:8px;border:1px solid;padding:2px 6px;letter-spacing:1px;}
-.tag-c{border-color:#7a1e1e;color:#7a1e1e;}
-.tag-r{border-color:#5a4a00;color:#8a7000;}
-.tag-a{border-color:#3a006a;color:#9040d0;}
-.tag-u{border-color:#1a3a52;color:#2d6e96;}
-.tag-x{border-color:#7a2090;color:#b060e0;animation:pulse 2s infinite;}
-@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.4;}}
+@keyframes slideIn { from { opacity:0; transform: translateY(-30px); } to { opacity:1; transform: translateY(0); } }
 
-/* REALITY */
-.r-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
-.r-card{background:rgba(2,5,12,0.6);border:1px solid #080e1e;padding:10px 12px;}
-.r-card label{font-size:8px;letter-spacing:3px;color:#0f3050;display:block;margin-bottom:4px;}
-.r-val{font-size:16px;color:#1a5a8a;font-weight:bold;}
-.r-val.ok{color:#1a6040;}.r-val.warn{color:#8a6000;}.r-val.crit{color:#8a1a1a;}
-.r-bar-wrap{height:6px;background:#020408;border:1px solid #080e1e;margin:8px 0;}
-.r-bar{height:100%;transition:width 1s,background 1s;}
-.r-event-log{font-size:10px;color:#0f3050;line-height:1.8;border-top:1px solid #080e1e;padding-top:10px;}
-.r-event{padding:3px 0;border-bottom:1px solid #060c18;}
+.login-title-bar {
+  background: linear-gradient(90deg, #000080 0%, #1084d7 100%);
+  color: white; padding: 3px 4px; font-weight: bold; font-size: 11px;
+  border-bottom: 1px solid #dfdfdf; text-shadow: 1px 1px 0 #000080;
+}
 
-/* FILES */
-.file-field{margin-bottom:12px;}
-.file-field label{font-size:9px;color:#1a5a8a;display:block;margin-bottom:4px;}
-.file-field p{font-size:11px;color:#3a7a98;line-height:1.7;white-space:pre-line;}
-.file-sin{color:#7a30b0;}.file-danger{color:#8a1a1a;}
+.login-form { padding: 20px; }
 
-/* EMAIL */
-.email-item{padding:8px 10px;border:1px solid #080e1e;margin-bottom:3px;cursor:pointer;display:flex;gap:10px;background:rgba(4,10,20,0.4);}
-.email-item:hover{background:rgba(8,20,45,0.8);border-color:#1a3a52;}
-.email-from{font-size:9px;color:#0f3050;width:120px;flex-shrink:0;}
-.email-subject{font-size:10px;color:#2d6e96;flex:1;}
-.email-body{font-size:11px;color:#3a7a98;line-height:1.8;white-space:pre-line;}
+.form-group { margin-bottom: 14px; }
+.form-label { display:block; margin-bottom:4px; color:black; font-weight:bold; font-size:11px; }
 
-/* NETWORK */
-.net-node{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #080e1e;margin-bottom:4px;background:rgba(4,10,20,0.4);}
-.net-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
-.net-dot.online{background:#1a6040;}.net-dot.offline{background:#8a1a1a;}
-.net-dot.unstable{background:#8a6000;animation:pulse 1.5s infinite;}.net-dot.unknown{background:#3a006a;}
-.net-name{font-size:10px;color:#2d6e96;letter-spacing:2px;flex:1;}
-.net-status{font-size:9px;letter-spacing:1px;}
-.net-status.online{color:#1a6040;}.net-status.offline{color:#8a1a1a;}
-.net-status.unstable{color:#8a6000;}.net-status.unknown{color:#3a006a;}
+.button-group { display:flex; justify-content:center; gap:8px; margin-top:20px; }
 
-/* LOGS */
-.log-entry{padding:7px 10px;border-bottom:1px solid #060c18;font-size:10px;line-height:1.7;}
-.log-ts{color:#0f3050;font-size:9px;margin-bottom:2px;}
-.log-text{color:#2d6e96;}.log-text.sin{color:#7a30b0;}.log-text.warn{color:#8a6000;}.log-text.ok{color:#1a6040;}
+.login-hint {
+  font-size: 9px; color: #808080; text-align: center;
+  margin-top: 12px; padding-top: 8px; border-top: 1px solid #c0c0c0;
+}
 
-/* COUNCIL */
-.council-entry{padding:10px 12px;border:1px solid #080e1e;margin-bottom:6px;background:rgba(4,10,20,0.4);}
-.council-name{font-size:11px;color:#2d6e96;letter-spacing:2px;margin-bottom:4px;}
-.council-role{font-size:9px;color:#0f3050;letter-spacing:2px;margin-bottom:6px;}
+/* === CLASSIC WINDOW STYLE === */
+.classic-window {
+  position: absolute;
+  background: #c0c0c0;
+  border: 2px solid; border-color: #dfdfdf #808080 #808080 #dfdfdf;
+  box-shadow: 2px 2px 0 #fff inset, 1px 1px 0 #dfdfdf;
+  display: none; flex-direction: column;
+  min-width: 200px; min-height: 100px;
+  z-index: 50;
+  font-size: 11px;
+  font-family: 'Segoe UI', Arial, sans-serif;
+}
 
-/* TERMINAL */
-#term-out{height:240px;overflow-y:auto;font-size:11px;line-height:2;margin-bottom:10px;color:#2d6e96;}
-.tl{padding:1px 0;}
-.tc{color:#1a5a8a;}.tok{color:#1a6040;}.terr{color:#8a1a1a;}.tsys{color:#4a2090;}.tsin{color:#9040d0;}.twarn{color:#8a6000;}
-#term-input-row{display:flex;align-items:center;gap:8px;border-top:1px solid #080e1e;padding-top:8px;}
-#term-prompt{font-size:11px;color:#1a5a8a;}
-#term-cmd{flex:1;background:transparent;border:none;color:#7ab8d4;font-family:'Courier New',monospace;font-size:11px;outline:none;}
+.title-bar {
+  background: linear-gradient(90deg, #000080 0%, #1084d7 100%);
+  color: white; padding: 2px 4px;
+  display: flex; justify-content: space-between; align-items: center;
+  cursor: move; user-select: none;
+  font-weight: bold; font-size: 11px; min-height: 20px;
+}
 
-/* PUZZLES */
-.puzzle-box{background:rgba(2,5,12,0.7);border:1px solid #0f2535;padding:14px;margin-bottom:10px;}
-.puzzle-box.solved{border-color:#1a6040;opacity:0.7;}
-.puzzle-title{font-size:9px;letter-spacing:3px;color:#8a6000;margin-bottom:10px;}
-.puzzle-title.solved{color:#1a6040;}
-.puzzle-clue{font-size:10px;color:#2d6e96;line-height:1.8;margin-bottom:10px;font-family:'Courier New',monospace;}
-.bin-display{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 12px;}
-.bin-byte{font-size:10px;color:#1a5a8a;letter-spacing:2px;font-family:'Courier New',monospace;background:rgba(10,25,50,0.6);padding:4px 7px;border:1px solid #0f2535;}
-.puzzle-input{width:100%;background:#020408;border:1px solid #0f2535;color:#7ab8d4;padding:8px 10px;font-family:'Courier New',monospace;font-size:11px;outline:none;margin-bottom:6px;}
-.puzzle-input:focus{border-color:#2d6e96;}
-.puzzle-btn{background:#050e1c;border:1px solid #1a3a52;color:#4a9abf;padding:6px 16px;font-family:'Courier New',monospace;font-size:9px;letter-spacing:3px;cursor:pointer;}
-.puzzle-btn:hover{border-color:#2d6e96;color:#7ab8d4;}
-.puzzle-result{font-size:9px;margin-top:6px;min-height:14px;letter-spacing:1px;}
-.p-ok{color:#1a6040;}.p-err{color:#8a1a1a;}
-.cipher-text{font-size:13px;color:#8a1a1a;letter-spacing:4px;font-family:'Courier New',monospace;padding:8px;background:rgba(20,5,5,0.4);border:1px solid #2a0808;margin:8px 0;}
-.hex-display{font-size:22px;color:#2d6e96;letter-spacing:6px;font-family:'Courier New',monospace;padding:8px 0;text-align:center;}
-.morse-display{font-size:12px;color:#9040d0;letter-spacing:4px;font-family:'Courier New',monospace;padding:10px;background:rgba(20,5,40,0.4);border:1px solid #2a0830;margin:8px 0;line-height:2;}
-.grid-display{font-family:'Courier New',monospace;font-size:10px;color:#1a5a8a;line-height:2;display:block;margin:8px 0;background:rgba(4,12,28,0.7);padding:8px;border:1px solid #0f2535;}
+/* Scientist title bars */
+.sci-title { background: linear-gradient(90deg, #2d0060 0%, #6a0099 100%) !important; }
 
-/* ANOMALY SCANNER */
-.scan-node{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border:1px solid #080e1e;margin-bottom:4px;background:rgba(4,10,20,0.4);}
-.scan-node-name{font-size:10px;color:#2d6e96;letter-spacing:2px;}
-.scan-result{font-size:9px;letter-spacing:1px;}
-.scan-result.clean{color:#1a6040;}.scan-result.infected{color:#8a1a1a;}.scan-result.unknown{color:#4a2090;}
-.scan-btn{background:#050e1c;border:1px solid #1a3a52;color:#4a9abf;padding:4px 10px;font-family:'Courier New',monospace;font-size:8px;cursor:pointer;letter-spacing:2px;}
-.scan-btn:hover{border-color:#2d6e96;}
+.title-bar-text { flex:1; text-shadow: 1px 1px 0 rgba(0,0,0,0.5); padding: 2px; }
 
-/* NOTIFICATIONS */
-.notify-stack{position:absolute;bottom:48px;right:12px;display:flex;flex-direction:column-reverse;gap:6px;z-index:500;pointer-events:none;max-width:90vw;}
-.notify{background:rgba(4,8,18,0.97);border:1px solid #0f2535;border-left:3px solid #1a5a8a;padding:10px 14px;font-size:10px;letter-spacing:2px;color:#2d6e96;max-width:320px;animation:nfade 5.5s forwards;}
-.notify.sin{border-left-color:#7a2090;color:#9040d0;background:rgba(8,2,20,0.97);}
-.notify.err{border-left-color:#8a1a1a;color:#c04040;}
-.notify.ok{border-left-color:#1a6040;color:#2d9060;}
-@keyframes nfade{0%{opacity:0;transform:translateX(20px);}5%{opacity:1;transform:translateX(0);}85%{opacity:1;}100%{opacity:0;}}
+.title-buttons { display:flex; gap:2px; }
 
-.glitching{animation:glitch 0.08s infinite;}
-@keyframes glitch{0%{transform:translate(0);}20%{transform:translate(-2px,1px);}40%{transform:translate(2px,-2px);}60%{transform:translate(-1px,2px);}80%{transform:translate(1px,-1px);}100%{transform:translate(0);}}
+.window-button {
+  width:16px; height:14px; background:#c0c0c0;
+  border:1px solid; border-color:#dfdfdf #808080 #808080 #dfdfdf;
+  cursor:pointer; display:flex; align-items:center; justify-content:center;
+  font-size:10px; font-weight:bold; color:black; padding:0;
+}
+.window-button:active { border-color:#808080 #dfdfdf #dfdfdf #808080; }
 
-::-webkit-scrollbar{width:4px;}
-::-webkit-scrollbar-track{background:#020408;}
-::-webkit-scrollbar-thumb{background:#0f2535;}
+.window-body {
+  flex:1; background:#c0c0c0; padding:4px;
+  overflow-y:auto; overflow-x:hidden;
+}
 
-@media(max-width:768px){
-  .login-box{width:90vw;padding:20px;}
-  .win{width:92vw!important;height:72vh!important;top:auto!important;left:4vw!important;right:auto!important;bottom:43px!important;}
-  #prog-hud{width:90vw;right:5vw;}
-  #desktop-icons{flex-direction:row;flex-wrap:wrap;gap:6px;top:auto;bottom:48px;left:8px;}
-  .dsk-icon{width:64px;height:64px;}
+.window-footer {
+  background:#c0c0c0; border-top:1px solid #dfdfdf;
+  padding:2px 4px; font-size:9px; color:#000080;
+  height:20px; display:flex; align-items:center;
+}
+
+/* === CLASSIC INPUTS/BUTTONS === */
+.classic-button {
+  background:#c0c0c0; border:2px solid; border-color:#dfdfdf #808080 #808080 #dfdfdf;
+  padding:4px 12px; font-family:'Segoe UI',Arial,sans-serif; font-size:11px;
+  cursor:pointer; user-select:none; color:black; margin:4px; min-width:75px;
+}
+.classic-button:active { border-color:#808080 #dfdfdf #dfdfdf #808080; }
+.classic-button:hover { background: #d0d0d0; }
+
+.classic-input {
+  background:white; border:2px solid; border-color:#808080 #dfdfdf #dfdfdf #808080;
+  padding:3px 4px; font-family:'Courier New',monospace; font-size:11px;
+  margin:4px; width:calc(100% - 8px); box-shadow:1px 1px 0 #dfdfdf inset;
+}
+.classic-input:focus { outline:none; border-color:#000080; }
+
+/* === DESKTOP ICONS === */
+.desktop-icon {
+  position:absolute; width:72px; text-align:center;
+  cursor:pointer; user-select:none; padding:4px; border:1px solid transparent;
+  border-radius:2px;
+}
+.desktop-icon:hover { background: rgba(0,0,128,0.3); border-color: rgba(255,255,255,0.3); }
+.desktop-icon-img { font-size:28px; margin-bottom:4px; display:block; }
+.desktop-icon-label {
+  font-size:10px; color:white;
+  text-shadow:1px 1px 3px rgba(0,0,0,1), 0 0 8px rgba(0,0,0,0.8);
+  font-weight:bold; word-wrap:break-word; line-height:1.2;
+  font-family:'Segoe UI',Arial,sans-serif;
+}
+
+/* === TASKBAR === */
+#taskbar {
+  position:absolute; bottom:0; left:0; right:0; height:28px;
+  background: linear-gradient(180deg, #e0e0e0 0%, #c0c0c0 100%);
+  border-top:2px solid; border-color:#dfdfdf #808080 #808080 #dfdfdf;
+  display:none; align-items:center; padding:2px; gap:2px; z-index:100;
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+
+.start-button {
+  background: linear-gradient(180deg, #dfdfdf 0%, #c0c0c0 100%);
+  border:2px solid; border-color:#dfdfdf #808080 #808080 #dfdfdf;
+  padding:2px 8px; cursor:pointer; font-weight:bold; font-size:11px; min-width:55px;
+  font-family:'Segoe UI',Arial,sans-serif;
+  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #808080;
+}
+.start-button:hover { background: linear-gradient(180deg, #e0e0e0 0%, #d0d0d0 100%); }
+.start-button:active { border-color:#808080 #dfdfdf #dfdfdf #808080; }
+
+.taskbar-separator { width:2px; height:24px; background:linear-gradient(90deg,#dfdfdf,#808080,#dfdfdf); margin:0 4px; }
+
+.taskbar-btn {
+  background: linear-gradient(180deg, #dfdfdf 0%, #c0c0c0 100%);
+  border:2px solid; border-color:#dfdfdf #808080 #808080 #dfdfdf;
+  padding:2px 8px; cursor:pointer; font-size:10px;
+  max-width:120px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  font-family:'Segoe UI',Arial,sans-serif;
+  box-shadow: inset 1px 1px 0 #ffffff;
+}
+.taskbar-btn:hover { background: linear-gradient(180deg, #e0e0e0 0%, #d0d0d0 100%); }
+.taskbar-btn:active { border-color:#808080 #dfdfdf #dfdfdf #808080; }
+.taskbar-btn.active { border-color:#808080 #dfdfdf #dfdfdf #808080; background: linear-gradient(180deg, #a0a0a0 0%, #b0b0b0 100%); }
+
+.tray-section {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-left: 2px solid;
+  border-color: #dfdfdf #808080 #808080 #dfdfdf;
+  background: linear-gradient(180deg, #dfdfdf 0%, #c0c0c0 100%);
+  box-shadow: inset 1px 1px 0 #ffffff;
+}
+
+.tray-icon {
+  font-size: 11px;
+  padding: 0 3px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  min-width: 18px;
+  text-align: center;
+  user-select: none;
+}
+
+.tray-icon:hover {
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 2px;
+}
+
+.clock {
+  margin-left: 4px;
+  font-size: 10px;
+  font-weight: bold;
+  padding: 2px 6px;
+  border: 2px solid;
+  border-color: #808080 #dfdfdf #dfdfdf #808080;
+  background: linear-gradient(180deg, #dfdfdf 0%, #c0c0c0 100%);
+  font-family: 'Segoe UI', Arial, sans-serif;
+  min-width: 70px;
+  text-align: center;
+  box-shadow: inset 1px 1px 0 #ffffff;
+}
+
+/* === FILE ITEMS === */
+.file-item {
+  padding:4px; margin:2px 0; cursor:pointer; border:1px solid #c0c0c0;
+  background:white; user-select:none; transition: background 0.1s;
+}
+.file-item:hover { background:#000080; color:white; border-color:#dfdfdf; }
+.file-item:hover span { color: #aaaaff !important; }
+
+.hidden-file {
+  opacity:0.5; border:1px dashed #808080; padding:4px; margin:2px 0;
+  cursor:pointer; background:#e0e0e0;
+}
+.hidden-file:hover { opacity:0.8; }
+.hidden-file.unlocked { opacity:1; border:1px solid #000080; background:#c0ffc0; font-weight:bold; }
+
+/* === STATUS BAR === */
+.status-bar { display:flex; align-items:center; gap:2px; font-size:9px; width:100%; }
+.status-field { flex:1; border:1px solid; border-color:#808080 #dfdfdf #dfdfdf #808080; padding:2px 4px; background:#c0c0c0; }
+
+/* === MODAL === */
+#modal-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,0.75);
+  z-index:10000; display:none; align-items:center; justify-content:center;
+}
+.modal-window { width:400px; background:#c0c0c0; border:2px solid; border-color:#dfdfdf #808080 #808080 #dfdfdf; box-shadow:5px 5px 20px rgba(0,0,0,0.7); }
+.modal-content { padding:12px; max-height:300px; overflow-y:auto; font-size:11px; line-height:1.6; color:black; white-space:pre-wrap; word-wrap:break-word; background:white; font-family:'Courier New',monospace; }
+.modal-buttons { padding:8px; text-align:right; background:#c0c0c0; border-top:1px solid #dfdfdf; }
+
+/* === SYSTEM TRAY WIDGETS === */
+.tray-icon {
+  font-size:14px; padding:0 3px; cursor:default;
+  display:flex; align-items:center;
+}
+
+/* === LIVE WIDGETS === */
+.widget-panel {
+  padding:6px; background:#d4d0c8; border:1px solid; border-color:#808080 #dfdfdf #dfdfdf #808080;
+  margin:4px 0; font-size:10px; font-family:'Courier New',monospace;
+}
+.widget-title { font-weight:bold; color:#000080; margin-bottom:4px; font-size:10px; }
+
+/* Terminal text output */
+.terminal-output {
+  background:#000000; color:#00ff00; padding:6px;
+  font-family:'Courier New',monospace; font-size:10px;
+  line-height:1.5; height:120px; overflow-y:auto;
+  border:1px solid; border-color:#808080 #dfdfdf #dfdfdf #808080;
+}
+
+.terminal-output.amber { color:#ffaa00; }
+.terminal-output.red { color:#ff4444; }
+
+/* Progress bar */
+.progress-bar-outer {
+  background:#808080; border:1px solid; border-color:#808080 #dfdfdf #dfdfdf #808080;
+  height:14px; margin:4px 0;
+}
+.progress-bar-inner {
+  height:100%; background:linear-gradient(90deg,#000080,#1084d7); transition:width 0.5s;
+}
+
+/* Blinking indicators */
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+.blink { animation:blink 1s infinite; }
+@keyframes blink-slow { 0%,100%{opacity:1} 50%{opacity:0.4} }
+.blink-slow { animation:blink-slow 2s infinite; }
+
+/* Notification toasts */
+#toast-container {
+  position:absolute; bottom:36px; right:8px;
+  z-index:9000; display:flex; flex-direction:column-reverse; gap:4px;
+  pointer-events:none;
+}
+.toast {
+  background:#c0c0c0; border:2px solid; border-color:#dfdfdf #808080 #808080 #dfdfdf;
+  padding:6px 10px; font-size:10px; font-family:'Segoe UI',Arial,sans-serif;
+  max-width:250px; box-shadow:2px 2px 6px rgba(0,0,0,0.5);
+  animation:toastIn 0.3s ease-out;
+  pointer-events:auto;
+}
+@keyframes toastIn { from{opacity:0;transform:translateX(30px)} to{opacity:1;transform:translateX(0)} }
+@keyframes toastOut { from{opacity:1} to{opacity:0;transform:translateX(30px)} }
+
+/* === SCROLLBAR === */
+::-webkit-scrollbar { width:16px; }
+::-webkit-scrollbar-track { background:#c0c0c0; border:1px solid; border-color:#808080 #dfdfdf #dfdfdf #808080; }
+::-webkit-scrollbar-thumb { background:#c0c0c0; border:2px solid; border-color:#dfdfdf #808080 #808080 #dfdfdf; }
+
+/* === SCIENTIST-SPECIFIC STYLES === */
+.sci-window-body { background: #f0e8ff; }
+.sci-file { background: #fffaff; border-color: #c080d0 !important; }
+.sci-file:hover { background: #4a0080 !important; }
+
+/* === START MENU === */
+#start-menu {
+  display:none; position:absolute; bottom:28px; left:0;
+  width:200px; background:#c0c0c0;
+  border:2px solid; border-color:#dfdfdf #808080 #808080 #dfdfdf;
+  box-shadow:3px 3px 6px rgba(0,0,0,0.5); z-index:200;
+}
+.start-banner {
+  background:linear-gradient(180deg,#000080,#1084d7);
+  color:white; writing-mode:vertical-rl; transform:rotate(180deg);
+  font-size:18px; font-weight:bold; letter-spacing:2px;
+  padding:8px 4px; float:left; height:100%;
+  text-shadow:1px 1px 0 #000;
+}
+.start-items { margin-left:32px; padding:4px 0; }
+.start-item {
+  padding:4px 8px; cursor:pointer; font-size:11px;
+  font-family:'Segoe UI',Arial,sans-serif; display:flex; align-items:center; gap:6px;
+}
+.start-item:hover { background:#000080; color:white; }
+.start-separator { height:1px; background:#808080; margin:4px 8px; }
+
+/* === FILE EXPLORER === */
+.fe-toolbar { display:flex; align-items:center; gap:2px; padding:3px; border-bottom:1px solid #808080; background:#d4d0c8; flex-wrap:wrap; }
+.fe-addr { background:white; border:2px solid; border-color:#808080 #dfdfdf #dfdfdf #808080; padding:2px 4px; font-size:10px; font-family:'Courier New',monospace; flex:1; min-width:100px; }
+.fe-sidebar { width:130px; min-width:130px; border-right:1px solid #808080; background:#d4d0c8; overflow-y:auto; padding:4px 0; font-size:10px; font-family:'Segoe UI',Arial,sans-serif; }
+.fe-sidebar-item { padding:3px 8px; cursor:pointer; display:flex; align-items:center; gap:4px; }
+.fe-sidebar-item:hover { background:#000080; color:white; }
+.fe-sidebar-item.active { background:#000080; color:white; }
+.fe-main { flex:1; overflow-y:auto; padding:4px; background:white; }
+.fe-item { display:inline-block; width:80px; vertical-align:top; text-align:center; padding:6px 4px; cursor:pointer; margin:2px; }
+.fe-item:hover { background:#cce4ff; border:1px dotted #000080; }
+.fe-item-icon { font-size:24px; display:block; }
+.fe-item-name { font-size:9px; word-break:break-word; line-height:1.2; margin-top:2px; }
+.fe-status { border-top:1px solid #808080; padding:2px 6px; font-size:9px; background:#d4d0c8; display:flex; gap:8px; }
+
+/* === PHOTO GALLERY === */
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+  gap: 8px;
+  padding: 8px;
+  background: linear-gradient(135deg, #1a0030 0%, #0a0014 100%);
+  overflow-y: auto;
+  flex: 1;
+  border: 1px solid #6a0099;
+}
+
+.photo-thumb {
+  aspect-ratio: 1;
+  background: linear-gradient(135deg, #3a006a 0%, #2d0060 100%);
+  border: 2px solid #9040c0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  transition: all 0.2s;
+  user-select: none;
+  box-shadow: inset 0 1px 3px rgba(255,255,255,0.1);
+}
+
+.photo-thumb:hover {
+  background: linear-gradient(135deg, #5a00aa 0%, #4a0090 100%);
+  border-color: #c080d0;
+  transform: scale(1.05);
+  box-shadow: 0 0 12px rgba(144, 64, 192, 0.6), inset 0 1px 3px rgba(255,255,255,0.15);
+}
+
+.photo-thumb:active {
+  transform: scale(0.98);
+}
+
+.photo-viewer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #1a0030 0%, #0a0014 100%);
+  padding: 20px;
+  text-align: center;
+  min-height: 300px;
+  border-top: 1px solid #6a0099;
+}
+
+.photo-large {
+  font-size: 120px;
+  margin: 20px 0;
+  text-shadow: 0 0 20px rgba(153, 0, 255, 0.5);
+}
+
+.photo-info {
+  color: #cc88ff;
+  font-size: 10px;
+  font-family: 'Courier New', monospace;
+  margin-top: 10px;
+  max-width: 300px;
+  line-height: 1.6;
+  text-shadow: 0 0 8px rgba(0, 0, 0, 0.5);
+}
+
+/* === GAMES === */
+.game-body { background:#0a0014; padding:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; overflow:hidden; }
+.game-score { color:#cc88ff; font-family:'Courier New',monospace; font-size:11px; padding:4px 8px; width:100%; display:flex; justify-content:space-between; background:#12002a; border-bottom:1px solid #6a0099; }
+.game-canvas { display:block; cursor:default; }
+
+/* Snake game controls */
+.snake-controls {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: #12002a;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.snake-btn {
+  background: #3a006a;
+  border: 2px solid #9040c0;
+  color: #cc88ff;
+  padding: 4px 8px;
+  font-family: 'Courier New', monospace;
+  font-size: 10px;
+  cursor: pointer;
+  min-width: 30px;
+  height: 30px;
+}
+
+.snake-btn:hover {
+  background: #5a00aa;
+}
+
+.snake-btn:active {
+  border-color: #3a006a #9040c0 #9040c0 #3a006a;
+}
+
+.game-btn { background:#3a006a; border:2px solid; border-color:#9040c0 #3a006a #3a006a #9040c0; color:#cc88ff; padding:4px 14px; font-family:'Courier New',monospace; font-size:11px; cursor:pointer; margin:4px; }
+.game-btn:hover { background:#5a00aa; }
+.game-btn:active { border-color:#3a006a #9040c0 #9040c0 #3a006a; }
+.game-overlay { position:absolute; inset:0; background:rgba(10,0,20,0.85); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; z-index:5; }
+.game-overlay-title { color:#cc88ff; font-size:18px; font-family:'Courier New',monospace; font-weight:bold; text-shadow:0 0 12px #9900ff; }
+.game-overlay-sub { color:#9966cc; font-size:11px; font-family:'Courier New',monospace; }
+
+/* Memory game cards */
+.mem-card { background:#3a006a; border:2px solid #9040c0; width:80px; height:80px; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:32px; user-select:none; transition:0.2s; }
+.mem-card:hover { background:#5a00aa; }
+.mem-card.matched { background:#00aa00; border-color:#00ff00; cursor:default; }
+.mem-card.flipped { background:#6a0099; }
+
+/* Notepad style */
+#notepad-text {
+  width:100%; height:200px; resize:none;
+  background:white; border:2px solid; border-color:#808080 #dfdfdf #dfdfdf #808080;
+  font-family:'Courier New',monospace; font-size:11px; padding:4px;
+}
+
+/* Achievement badge */
+.achievement-badge {
+  background: #fff3cd;
+  border: 2px solid #ffc107;
+  padding: 8px 12px;
+  margin: 4px;
+  border-radius: 4px;
+  font-size: 10px;
+  color: #333;
+  text-align: center;
+  animation: slideIn 0.5s ease-out;
 }
 </style>
 </head>
 <body>
-<div id="os-root">
-<div id="ending-screen"></div>
 
-<!-- LOGIN -->
-<div id="screen-login">
-  <div class="login-top">
-    <div class="order-logo">LETHAL DIVISION // LOST STAR NODE</div>
-    <div class="order-name">ORDER</div>
-    <div class="order-sub">CLASSIFIED OPERATIONS SYSTEM v2.3</div>
-  </div>
-  <div class="login-box">
-    <h3>SYSTEM AUTHENTICATION REQUIRED</h3>
-    <div class="login-field"><label>OPERATOR ID</label><input type="text" id="login-user" value="TECHNICIAN"></div>
-    <div class="login-field"><label>ACCESS KEY</label><input type="password" id="login-pass"></div>
-    <button class="login-btn" onclick="doLogin()">AUTHENTICATE</button>
-    <div class="login-err" id="login-err"></div>
-    <div class="login-hint">HINT: [organisation]_[division type] — the division is lethal</div>
+<div id="root">
+
+<!-- ANIMATED BG -->
+<div id="desktop-bg" class="bg-tech"></div>
+<canvas id="bg-canvas"></canvas>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen">
+  <div class="login-window">
+    <div class="login-title-bar">🔒 LOST STAR NODE — Access Terminal v2.5.0</div>
+    <div class="login-form">
+      <div style="text-align:center;margin-bottom:16px;">
+        <div style="font-size:32px;margin-bottom:6px;" id="login-icon">🖥️</div>
+        <div style="font-size:12px;color:#000080;font-weight:bold;">SECURE ACCESS REQUIRED</div>
+        <div style="font-size:9px;color:#808080;">NODE: LOST_STAR_7 | STATUS: ACTIVE</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">User ID:</label>
+        <input class="classic-input" type="text" id="username" autocomplete="off"
+          oninput="previewUser(this.value)"
+          onkeydown="if(event.key==='Tab'){event.preventDefault();document.getElementById('password').focus();}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Access Code:</label>
+        <input class="classic-input" type="password" id="password" autocomplete="off"
+          onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <div id="login-error" style="color:#ff0000;font-size:10px;margin:8px 4px;text-align:center;min-height:16px;font-weight:bold;"></div>
+      <div class="button-group">
+        <button class="classic-button" onclick="doLogin()">OK</button>
+        <button class="classic-button" onclick="clearLogin()">Clear</button>
+      </div>
+      <div class="login-hint">Authorized personnel only. All access logged.</div>
+    </div>
   </div>
 </div>
 
-<!-- BOOT -->
-<div id="screen-boot">
-  <div style="font-size:10px;color:#1a5a8a;letter-spacing:4px;margin-bottom:24px;">ORDER OS v2.3 // KERNEL BOOT</div>
-  <div class="boot-log" id="boot-log"></div>
-  <div class="boot-bar-outer"><div class="boot-bar-fill" id="boot-bar"></div></div>
-</div>
+<!-- DESKTOP (hidden until login) -->
+<div id="desktop" style="position:absolute;inset:0;display:none;">
 
-<!-- DESKTOP -->
-<div id="screen-desktop">
-  <div id="wallpaper"><div id="wallpaper-text">ORDER // LOST STAR NODE</div></div>
+  <!-- Icons injected by JS -->
+  <div id="icon-layer" style="position:absolute;inset:0;"></div>
 
-  <div id="desktop-icons">
-    <div class="dsk-icon" onclick="openWin('win-archive')"><div class="ico-sym">⬡</div><div class="ico-lbl">ARCHIVE</div></div>
-    <div class="dsk-icon" onclick="openWin('win-terminal')"><div class="ico-sym">&gt;_</div><div class="ico-lbl">TERMINAL</div></div>
-    <div class="dsk-icon" onclick="openWin('win-reality')"><div class="ico-sym">◈</div><div class="ico-lbl">REALITY</div></div>
-    <div class="dsk-icon" onclick="openWin('win-network')"><div class="ico-sym">◆</div><div class="ico-lbl">NETWORK</div></div>
-    <div class="dsk-icon" onclick="openWin('win-logs')"><div class="ico-sym">☰</div><div class="ico-lbl">LOGS</div></div>
-    <div class="dsk-icon" onclick="openWin('win-council')"><div class="ico-sym">△</div><div class="ico-lbl">COUNCIL</div></div>
-    <div class="dsk-icon" onclick="openWin('win-email')"><div class="ico-sym">✉</div><div class="ico-lbl">COMMS</div></div>
-    <div class="dsk-icon" onclick="openWin('win-puzzles')"><div class="ico-sym">⬖</div><div class="ico-lbl">DECRYPT</div></div>
-    <div class="dsk-icon" onclick="openWin('win-scanner')"><div class="ico-sym">⊛</div><div class="ico-lbl">SCANNER</div></div>
-    <div class="dsk-icon" onclick="openWin('win-evidence')"><div class="ico-sym">⊡</div><div class="ico-lbl">EVIDENCE</div></div>
-  </div>
+  <!-- SHARED WINDOWS -->
 
-  <!-- ARCHIVE -->
-  <div id="win-archive" class="win" style="width:330px;height:440px;top:20px;left:110px;">
-    <div class="win-titlebar"><span class="win-title-text">ARCHIVE // FILES</span><button class="win-ctrl" onclick="closeWin('win-archive')">✕</button></div>
-    <div class="win-body">
-      <div style="margin-bottom:12px;">
-        <div style="font-size:9px;color:#0f3050;letter-spacing:2px;margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid #080e1e;">PERSONNEL</div>
-        <div class="archive-item" onclick="openFile('sharnx');addProg('file_sharnx',1)"><span>SHARNX, V.</span><span class="tag tag-c">FIELD OPS</span></div>
-        <div class="archive-item" onclick="openFile('sigma');addProg('file_sigma',1)"><span>SIGMA</span><span class="tag tag-r">CORRUPTED</span></div>
-        <div class="archive-item" onclick="openFile('marcus');addProg('file_marcus',2)"><span>VEYLAN, M.R.</span><span class="tag tag-u">UNKNOWN</span></div>
-        <div class="archive-item" onclick="openFile('director');addProg('file_director',1)"><span>THE DIRECTOR</span><span class="tag tag-c">CLASSIFIED</span></div>
-        <div class="archive-item" onclick="openFile('relay5');addProg('file_relay5',1)"><span>NODE 5 OPERATOR</span><span class="tag tag-r">MISSING</span></div>
-      </div>
-      <div style="margin-bottom:12px;">
-        <div style="font-size:9px;color:#0f3050;letter-spacing:2px;margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid #080e1e;">ENTITY</div>
-        <div class="archive-item" onclick="openFile('sin');addProg('file_sin',2)"><span>SIN ENTITY</span><span class="tag tag-x">ANOMALY</span></div>
-        <div class="archive-item" onclick="openFile('veil');addProg('file_veil',1)"><span>THE VEIL</span><span class="tag tag-a">ANOMALY</span></div>
-      </div>
-      <div>
-        <div style="font-size:9px;color:#0f3050;letter-spacing:2px;margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid #080e1e;">ORGANISATION</div>
-        <div class="archive-item" onclick="openFile('order');addProg('file_order',1)"><span>ORDER PROTOCOL</span><span class="tag tag-c">CLASSIFIED</span></div>
-        <div class="archive-item" onclick="openFile('creator');addProg('file_creator',1)"><span>THE CREATOR</span><span class="tag tag-a">ANOMALY</span></div>
+  <!-- My Computer / Files -->
+  <div id="win-files" class="classic-window" style="width:520px;height:380px;top:100px;left:80px;">
+    <div class="title-bar" id="files-titlebar">
+      <div class="title-bar-text">📁 My Computer — C:\ARCHIVE</div>
+      <div class="title-buttons">
+        <button class="window-button" onclick="minimizeWindow('win-files')">_</button>
+        <button class="window-button" onclick="maximizeWindow('win-files')">□</button>
+        <button class="window-button" onclick="closeWindow('win-files')">×</button>
       </div>
     </div>
-    <div class="win-statusbar"><span>9 FILES — 4 CLASSIFIED</span><span>CLEARANCE: LVL 4</span></div>
-  </div>
-
-  <!-- TERMINAL -->
-  <div id="win-terminal" class="win" style="width:530px;height:390px;top:60px;left:200px;">
-    <div class="win-titlebar"><span class="win-title-text">TERMINAL // SHELL v2.3</span><button class="win-ctrl" onclick="closeWin('win-terminal')">✕</button></div>
-    <div class="win-body" style="display:flex;flex-direction:column;padding:10px;">
-      <div id="term-out"></div>
-      <div id="term-input-row"><span id="term-prompt">ORDER:~$&nbsp;</span><input id="term-cmd" type="text" autocomplete="off" onkeydown="handleTermKey(event)"></div>
+    <div class="window-body" id="files-list" style="padding:6px;"></div>
+    <div class="window-footer">
+      <div class="status-bar">
+        <div class="status-field">Ready</div>
+        <div class="status-field" style="max-width:100px;">Objects: <span id="file-count">6</span></div>
+        <div class="status-field" style="max-width:120px;" id="files-size">Size: 4.2 MB</div>
+      </div>
     </div>
   </div>
 
-  <!-- REALITY MONITOR -->
-  <div id="win-reality" class="win" style="width:400px;height:360px;top:40px;left:300px;">
-    <div class="win-titlebar"><span class="win-title-text">REALITY MONITOR</span><button class="win-ctrl" onclick="closeWin('win-reality')">✕</button></div>
-    <div class="win-body">
-      <div class="r-grid">
-        <div class="r-card"><label>STABILITY</label><div class="r-val ok" id="r-stab">87.4%</div></div>
-        <div class="r-card"><label>VEIL INTEGRITY</label><div class="r-val warn" id="r-veil">61.2%</div></div>
-        <div class="r-card"><label>NODE STATUS</label><div class="r-val ok" id="r-node">ACTIVE</div></div>
-        <div class="r-card"><label>SIN PRESENCE</label><div class="r-val" id="r-sin" style="color:#4a2090;font-size:12px;">TRACE DETECTED</div></div>
-      </div>
-      <div style="font-size:9px;color:#0f3050;margin-bottom:4px;">STABILITY</div>
-      <div class="r-bar-wrap"><div class="r-bar" id="r-bar-stab" style="width:87%;background:#1a5a8a;"></div></div>
-      <div style="font-size:9px;color:#0f3050;margin-bottom:4px;">VEIL INTEGRITY</div>
-      <div class="r-bar-wrap"><div class="r-bar" id="r-bar-veil" style="width:61%;background:#5a4a00;"></div></div>
-      <div style="font-size:9px;color:#0f3050;margin-bottom:4px;">SIN CONTAMINATION</div>
-      <div class="r-bar-wrap"><div class="r-bar" id="r-bar-sin" style="width:12%;background:#4a1090;"></div></div>
-      <div class="r-event-log" id="r-events"><div class="r-event" style="color:#1a3a52;">◈ System nominal at session start.</div></div>
-    </div>
-    <div class="win-statusbar"><span id="r-threat">THREAT: LOW</span><span id="r-scan">MONITORING ACTIVE</span></div>
-  </div>
-
-  <!-- FILE VIEWER -->
-  <div id="win-file" class="win" style="width:450px;height:420px;top:80px;left:150px;">
-    <div class="win-titlebar"><span class="win-title-text" id="file-title">FILE VIEWER</span><button class="win-ctrl" onclick="closeWin('win-file')">✕</button></div>
-    <div class="win-body" id="file-body"></div>
-    <div class="win-statusbar"><span id="file-clear">CLEARANCE: LVL 4</span><span id="file-mod">MODIFIED: UNKNOWN</span></div>
-  </div>
-
-  <!-- NETWORK -->
-  <div id="win-network" class="win" style="width:410px;height:330px;top:50px;left:180px;">
-    <div class="win-titlebar"><span class="win-title-text">NETWORK MONITOR</span><button class="win-ctrl" onclick="closeWin('win-network')">✕</button></div>
-    <div class="win-body">
-      <div class="net-node"><div class="net-dot online"></div><div class="net-name">NODE 1 — CENTRAL HQ</div><span class="net-status online">ONLINE</span></div>
-      <div class="net-node"><div class="net-dot online"></div><div class="net-name">NODE 2 — ARCHIVE</div><span class="net-status online">ONLINE</span></div>
-      <div class="net-node"><div class="net-dot online"></div><div class="net-name">NODE 3 — COUNCIL</div><span class="net-status online">ONLINE</span></div>
-      <div class="net-node"><div class="net-dot unstable"></div><div class="net-name">NODE 4 — VEIL BORDER</div><span class="net-status unstable">UNSTABLE</span></div>
-      <div class="net-node"><div class="net-dot offline"></div><div class="net-name">NODE 5 — RELAY</div><span class="net-status offline">OFFLINE — OPERATOR MISSING</span></div>
-      <div class="net-node"><div class="net-dot unknown"></div><div class="net-name">NODE 6 — DEEP SCAN</div><span class="net-status unknown">NO RESPONSE</span></div>
-      <div class="net-node"><div class="net-dot unknown"></div><div class="net-name">NODE 7 — LOST STAR</div><span class="net-status unknown">ANOMALOUS</span></div>
-    </div>
-    <div class="win-statusbar"><span>7 NODES — 1 OFFLINE, 2 ANOMALOUS</span><span>PING: 0.0ms</span></div>
-  </div>
-
-  <!-- LOGS -->
-  <div id="win-logs" class="win" style="width:470px;height:360px;top:70px;left:220px;">
-    <div class="win-titlebar"><span class="win-title-text">SYSTEM LOGS</span><button class="win-ctrl" onclick="closeWin('win-logs')">✕</button></div>
-    <div class="win-body" id="log-body">
-      <div class="log-entry"><div class="log-ts">00:00:01</div><div class="log-text">ORDER OS boot complete. Session initiated.</div></div>
-      <div class="log-entry"><div class="log-ts">00:00:03</div><div class="log-text">Operator authenticated. Clearance Level 4.</div></div>
-      <div class="log-entry"><div class="log-ts">00:00:07</div><div class="log-text warn">SIN-class entity signature detected in kernel.</div></div>
-      <div class="log-entry"><div class="log-ts">00:01:04</div><div class="log-text sin">VEYLAN, M.R. identity fragment detected in session memory.</div></div>
-      <div class="log-entry"><div class="log-ts">00:01:44</div><div class="log-text warn">Node 5 relay has been offline for 14 days. Last contact: UNKNOWN.</div></div>
-      <div class="log-entry"><div class="log-ts">??:??:??</div><div class="log-text sin">This log was not written by any system daemon. You are being observed.</div></div>
-    </div>
-    <div class="win-statusbar"><span id="log-count">6 ENTRIES — 3 ANOMALOUS</span><span>AUTO-REFRESH: ON</span></div>
-  </div>
-
-  <!-- COUNCIL -->
-  <div id="win-council" class="win" style="width:430px;height:380px;top:55px;left:170px;">
-    <div class="win-titlebar"><span class="win-title-text">MAGIC COUNCIL // DOSSIER</span><button class="win-ctrl" onclick="closeWin('win-council')">✕</button></div>
-    <div class="win-body">
-      <div style="font-size:9px;color:#8a6000;margin-bottom:12px;padding:8px;border:1px solid #2a2000;">⬡ DIRECTIVE: MONITOR AND NEUTRALISE THE MAGIC COUNCIL</div>
-      <div class="council-entry">
-        <div class="council-name">ELDER AVAROS</div>
-        <div class="council-role">HIGH SEAT — KEEPER OF FIRST LAW</div>
-        <div style="font-size:10px;color:#2d6e96;margin-bottom:6px;">Guards the Core of Creation directly. Has not moved from the Veil Border in 40 years.</div>
-        <span style="font-size:9px;border:1px solid #7a1e1e;color:#c04040;padding:2px 8px;display:inline-block;">LOCATED — VEIL BORDER</span>
-      </div>
-      <div class="council-entry">
-        <div class="council-name">SERAPH VYNN</div>
-        <div class="council-role">COUNCIL ENFORCER</div>
-        <div style="font-size:10px;color:#2d6e96;margin-bottom:6px;">Hunting Lethal Division operatives in Lost Star territory. Three operatives confirmed neutralised.</div>
-        <span style="font-size:9px;border:1px solid #7a2090;color:#b060e0;padding:2px 8px;display:inline-block;">PRIMARY TARGET</span>
-      </div>
-      <div class="council-entry">
-        <div class="council-name">LUNE MIRETH</div>
-        <div class="council-role">COUNCIL ARCHIVIST</div>
-        <div style="font-size:10px;color:#2d6e96;margin-bottom:6px;">Holds records on SIN's origin. Believed to know what SIN actually is. Surveillance ongoing.</div>
-        <span style="font-size:9px;border:1px solid #5a4a00;color:#8a7000;padding:2px 8px;display:inline-block;">UNDER SURVEILLANCE</span>
-      </div>
-      <div class="council-entry" onclick="addProg('council_fourth',2);this.querySelector('.council-role').style.color='#8a1a1a';">
-        <div class="council-name">[ FOURTH SEAT — REDACTED ]</div>
-        <div class="council-role" style="cursor:pointer;">CLICK TO ATTEMPT DECRYPTION</div>
-        <div style="font-size:10px;color:#4a1090;margin-bottom:6px;">Identity suppressed by Council. All ORDER intercepts on this individual have failed.</div>
-        <span style="font-size:9px;border:1px solid #3a006a;color:#9040d0;padding:2px 8px;display:inline-block;">IDENTITY: UNKNOWN</span>
+  <!-- Cipher Box -->
+  <div id="win-decrypt" class="classic-window" style="width:540px;height:420px;top:140px;left:640px;">
+    <div class="title-bar" id="decrypt-titlebar">
+      <div class="title-bar-text">🔐 Cipher Box — Decryption Module</div>
+      <div class="title-buttons">
+        <button class="window-button" onclick="minimizeWindow('win-decrypt')">_</button>
+        <button class="window-button" onclick="maximizeWindow('win-decrypt')">□</button>
+        <button class="window-button" onclick="closeWindow('win-decrypt')">×</button>
       </div>
     </div>
-    <div class="win-statusbar"><span>4 MEMBERS — 1 UNKNOWN</span><span>INTERCEPT: 34%</span></div>
-  </div>
-
-  <!-- EMAIL -->
-  <div id="win-email" class="win" style="width:490px;height:380px;top:45px;left:140px;">
-    <div class="win-titlebar"><span class="win-title-text">COMMS // MESSAGING</span><button class="win-ctrl" onclick="closeWin('win-email')">✕</button></div>
-    <div class="win-body" id="email-body">
-      <div id="email-list">
-        <div style="font-size:9px;color:#0f3050;letter-spacing:2px;margin-bottom:10px;">INBOX — UNREAD: 5</div>
-        <div class="email-item" onclick="viewEmail(0);addProg('email_director',1)"><div class="email-from">DIRECTOR</div><div class="email-subject">RE: SIN CONTAINMENT FAILURE</div></div>
-        <div class="email-item" onclick="viewEmail(1);addProg('email_sharnx',1)"><div class="email-from">SHARNX</div><div class="email-subject">FIELD REPORT — SECTOR 4</div></div>
-        <div class="email-item" onclick="viewEmail(2);addProg('email_unknown',2)"><div class="email-from">??? UNKNOWN</div><div class="email-subject">you already know who this is</div></div>
-        <div class="email-item" onclick="viewEmail(3);addProg('email_marcus',2)"><div class="email-from">VEYLAN, M.R.</div><div class="email-subject">I need you to understand something</div></div>
-        <div class="email-item" onclick="viewEmail(4);addProg('email_lune',2)"><div class="email-from">L. MIRETH // COUNCIL</div><div class="email-subject">I shouldn't be sending this</div></div>
-        <div class="email-item" onclick="viewEmail(5);addProg('email_relay',1)"><div class="email-from">NODE 5 — AUTO</div><div class="email-subject">[AUTOMATED] LAST RECORDED MESSAGE</div></div>
-      </div>
-      <div id="email-view" style="display:none;">
-        <button style="background:none;border:1px solid #0f2535;color:#1a5a8a;padding:4px 12px;font-family:'Courier New',monospace;font-size:9px;cursor:pointer;margin-bottom:10px;" onclick="backEmail()">← BACK</button>
-        <div id="email-hdr" style="border-bottom:1px solid #0f2535;margin-bottom:12px;padding-bottom:10px;font-size:10px;color:#1a5a8a;line-height:1.8;"></div>
-        <div id="email-content" class="email-body"></div>
+    <div class="window-body" id="decrypt-list" style="padding:8px;"></div>
+    <div class="window-footer">
+      <div class="status-bar">
+        <div class="status-field">Cipher Module Ready</div>
+        <div class="status-field" style="max-width:100px;">Solved: <span id="puzzle-count">0</span>/8</div>
       </div>
     </div>
-    <div class="win-statusbar"><span>6 MESSAGES</span><span>INBOX: TECHNICIAN</span></div>
   </div>
 
-  <!-- DECRYPT / PUZZLES -->
-  <div id="win-puzzles" class="win" style="width:520px;height:500px;top:30px;left:120px;">
-    <div class="win-titlebar"><span class="win-title-text">DECRYPT // PUZZLE MODULE</span><button class="win-ctrl" onclick="closeWin('win-puzzles')">✕</button></div>
-    <div class="win-body">
-      <div style="font-size:9px;color:#8a6000;margin-bottom:12px;letter-spacing:2px;padding:6px;border:1px solid #2a2000;">⬡ TEN ENCRYPTION LOCKS. ALL MUST BE BROKEN TO ACCESS NODE 7 DEEP FILES.</div>
-      <div id="puzzles-list"></div>
-    </div>
-    <div class="win-statusbar"><span id="puz-count">SOLVED: 0 / 10</span><span>DECRYPT SYSTEM v2.0</span></div>
-  </div>
-
-  <!-- ANOMALY SCANNER -->
-  <div id="win-scanner" class="win" style="width:420px;height:360px;top:50px;left:160px;">
-    <div class="win-titlebar"><span class="win-title-text">ANOMALY SCANNER</span><button class="win-ctrl" onclick="closeWin('win-scanner')">✕</button></div>
-    <div class="win-body">
-      <div style="font-size:9px;color:#0f3050;letter-spacing:2px;margin-bottom:10px;">RUN DEEP SCAN ON EACH SYSTEM PARTITION. RESULTS ARE NOT GUARANTEED TO BE ACCURATE.</div>
-      <div class="scan-node" id="scan-kernel">
-        <div class="scan-node-name">KERNEL LAYER</div>
-        <div style="display:flex;align-items:center;gap:8px;"><span class="scan-result unknown" id="scan-kernel-r">NOT SCANNED</span><button class="scan-btn" onclick="runScan('kernel')">SCAN</button></div>
-      </div>
-      <div class="scan-node" id="scan-memory">
-        <div class="scan-node-name">SESSION MEMORY</div>
-        <div style="display:flex;align-items:center;gap:8px;"><span class="scan-result unknown" id="scan-memory-r">NOT SCANNED</span><button class="scan-btn" onclick="runScan('memory')">SCAN</button></div>
-      </div>
-      <div class="scan-node" id="scan-veil">
-        <div class="scan-node-name">VEIL INTERFACE</div>
-        <div style="display:flex;align-items:center;gap:8px;"><span class="scan-result unknown" id="scan-veil-r">NOT SCANNED</span><button class="scan-btn" onclick="runScan('veil')">SCAN</button></div>
-      </div>
-      <div class="scan-node" id="scan-identity">
-        <div class="scan-node-name">OPERATOR IDENTITY</div>
-        <div style="display:flex;align-items:center;gap:8px;"><span class="scan-result unknown" id="scan-identity-r">NOT SCANNED</span><button class="scan-btn" onclick="runScan('identity')">SCAN</button></div>
-      </div>
-      <div class="scan-node" id="scan-node7">
-        <div class="scan-node-name">NODE 7 DEEP LAYER</div>
-        <div style="display:flex;align-items:center;gap:8px;"><span class="scan-result unknown" id="scan-node7-r">NOT SCANNED</span><button class="scan-btn" onclick="runScan('node7')">SCAN</button></div>
-      </div>
-      <div id="scan-note" style="font-size:9px;color:#4a1090;margin-top:12px;line-height:1.8;min-height:30px;"></div>
-    </div>
-    <div class="win-statusbar"><span id="scan-count">SCANS RUN: 0</span><span>CONFIDENCE: VARIABLE</span></div>
-  </div>
-
-  <!-- EVIDENCE BOARD -->
-  <div id="win-evidence" class="win" style="width:460px;height:400px;top:45px;left:150px;">
-    <div class="win-titlebar"><span class="win-title-text">EVIDENCE // CONNECTION BOARD</span><button class="win-ctrl" onclick="closeWin('win-evidence')">✕</button></div>
-    <div class="win-body">
-      <div style="font-size:9px;color:#0f3050;letter-spacing:2px;margin-bottom:10px;">CONNECTIONS DISCOVERED THROUGH INVESTIGATION. UPDATED AUTOMATICALLY.</div>
-      <div id="evidence-list">
-        <div style="font-size:10px;color:#1a3a52;letter-spacing:1px;padding:8px;border:1px solid #080e1e;">No connections established yet. Investigate to uncover the truth.</div>
+  <!-- Transmissions -->
+  <div id="win-transmit" class="classic-window" style="width:480px;height:320px;top:200px;left:260px;">
+    <div class="title-bar" id="transmit-titlebar">
+      <div class="title-bar-text">📡 Transmissions — Incoming Signals</div>
+      <div class="title-buttons">
+        <button class="window-button" onclick="minimizeWindow('win-transmit')">_</button>
+        <button class="window-button" onclick="maximizeWindow('win-transmit')">□</button>
+        <button class="window-button" onclick="closeWindow('win-transmit')">×</button>
       </div>
     </div>
-    <div class="win-statusbar"><span id="ev-count">CONNECTIONS: 0</span><span>BOARD: ACTIVE</span></div>
+    <div class="window-body" id="transmit-list" style="padding:8px;"></div>
+    <div class="window-footer">
+      <div class="status-bar">
+        <div class="status-field"><span class="blink" style="color:#00aa00;">●</span> Signal: ACTIVE</div>
+        <div class="status-field" style="max-width:100px;">Messages: 4</div>
+        <div class="status-field" style="max-width:120px;" id="signal-strength">Strength: 87%</div>
+      </div>
+    </div>
   </div>
 
+  <!-- TRUTH.exe -->
+  <div id="win-truth" class="classic-window" style="width:500px;height:380px;top:240px;left:760px;">
+    <div class="title-bar" id="truth-titlebar">
+      <div class="title-bar-text">⚠️ TRUTH.exe — Restricted Access</div>
+      <div class="title-buttons">
+        <button class="window-button" onclick="minimizeWindow('win-truth')">_</button>
+        <button class="window-button" onclick="maximizeWindow('win-truth')">□</button>
+        <button class="window-button" onclick="closeWindow('win-truth')">×</button>
+      </div>
+    </div>
+    <div class="window-body" id="truth-content" style="padding:20px;text-align:center;">
+      <div style="font-size:32px;margin-bottom:12px;">🔒</div>
+      <div style="color:#ff0000;font-weight:bold;font-size:13px;margin-bottom:12px;">FILE ACCESS DENIED</div>
+      <div style="color:#000080;font-size:11px;line-height:1.8;margin-bottom:12px;">
+        This file requires full security clearance.<br/>Complete the investigation first.<br/>
+        <br/>Progress: <span id="truth-progress">0</span>/8
+      </div>
+      <div class="progress-bar-outer"><div class="progress-bar-inner" id="truth-bar" style="width:0%"></div></div>
+      <div id="truth-unlock-info" style="font-size:10px;color:#808080;padding:8px;border:1px solid #c0c0c0;background:#e0e0e0;margin-top:10px;">
+        Find hidden files, solve puzzles, and achieve game milestones to unlock.
+      </div>
+    </div>
+    <div class="window-footer">
+      <div class="status-bar">
+        <div class="status-field" id="truth-status">ACCESS DENIED — Security Level Insufficient</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TECHNICIAN: System Monitor -->
+  <div id="win-sysmon" class="classic-window" style="width:360px;height:320px;top:80px;left:820px;">
+    <div class="title-bar">
+      <div class="title-bar-text">📊 System Monitor</div>
+      <div class="title-buttons">
+        <button class="window-button" onclick="minimizeWindow('win-sysmon')">_</button>
+        <button class="window-button" onclick="closeWindow('win-sysmon')">×</button>
+      </div>
+    </div>
+    <div class="window-body" style="padding:6px;">
+      <div class="widget-panel">
+        <div class="widget-title">CPU USAGE</div>
+        <div class="progress-bar-outer"><div class="progress-bar-inner" id="cpu-bar" style="width:42%"></div></div>
+        <div id="cpu-pct" style="font-size:9px;color:#000080;text-align:right;">42%</div>
+      </div>
+      <div class="widget-panel">
+        <div class="widget-title">MEMORY</div>
+        <div class="progress-bar-outer"><div class="progress-bar-inner" id="mem-bar" style="width:68%;background:linear-gradient(90deg,#800000,#cc4400)"></div></div>
+        <div id="mem-pct" style="font-size:9px;color:#800000;text-align:right;">1.36 GB / 2 GB</div>
+      </div>
+      <div class="widget-panel">
+        <div class="widget-title">VEIL INTEGRITY</div>
+        <div class="progress-bar-outer"><div class="progress-bar-inner" id="veil-bar" style="width:23%;background:linear-gradient(90deg,#880000,#ff0000)"></div></div>
+        <div id="veil-pct" style="font-size:9px;color:#ff0000;text-align:right;font-weight:bold;" class="blink-slow">23% — CRITICAL</div>
+      </div>
+      <div class="widget-panel">
+        <div class="widget-title">NETWORK ACTIVITY</div>
+        <canvas id="net-graph" width="310" height="40" style="background:#000;border:1px solid #333;"></canvas>
+      </div>
+    </div>
+    <div class="window-footer">
+      <div class="status-bar">
+        <div class="status-field"><span class="blink" style="color:#ff0000;">●</span> Anomaly detected</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TECHNICIAN: Terminal Log -->
+  <div id="win-terminal" class="classic-window" style="width:480px;height:280px;top:420px;left:60px;">
+    <div class="title-bar">
+      <div class="title-bar-text">⬛ Terminal — /var/log/node_activity</div>
+      <div class="title-buttons">
+        <button class="window-button" onclick="minimizeWindow('win-terminal')">_</button>
+        <button class="window-button" onclick="closeWindow('win-terminal')">×</button>
+      </div>
+    </div>
+    <div class="window-body" style="padding:4px;">
+      <div class="terminal-output" id="terminal-log"></div>
+      <div style="display:flex;align-items:center;margin-top:4px;gap:4px;">
+        <span style="font-size:10px;color:#000080;font-family:'Courier New',monospace;">C:\&gt;</span>
+        <input class="classic-input" id="terminal-input" type="text" placeholder="Type command..." style="margin:0;flex:1;" onkeydown="handleTermCmd(event)">
+      </div>
+    </div>
+    <div class="window-footer">
+      <div class="status-bar"><div class="status-field">TECHNICIAN@LOST_STAR_NODE — Uptime: <span id="uptime">00:00:00</span></div></div>
+    </div>
+  </div>
+
+  <!-- TECHNICIAN: Security Alerts -->
+  <div id="win-alerts" class="classic-window" style="width:340px;height:240px;top:60px;left:480px;">
+    <div class="title-bar">
+      <div class="title-bar-text">🚨 Security Alerts</div>
+      <div class="title-buttons">
+        <button class="window-button" onclick="minimizeWindow('win-alerts')">_</button>
+        <button class="window-button" onclick="closeWindow('win-alerts')">×</button>
+      </div>
+    </div>
+    <div class="window-body" id="alerts-list" style="padding:6px;"></div>
+    <div class="window-footer">
+      <div class="status-bar"><div class="status-field" id="alert-count"><span class="blink" style="color:red;">●</span> 3 active alerts</div></div>
+    </div>
+  </div>
+
+  <!-- SCIENTIST: Lab Notes (Notepad) -->
+  <div id="win-labnotes" class="classic-window" style="width:440px;height:320px;top:80px;left:820px;">
+    <div class="title-bar sci-title">
+      <div class="title-bar-text">📓 Lab Notes — research.txt</div>
+      <div class="title-buttons">
+        <button class="window-button" onclick="minimizeWindow('win-labnotes')">_</button>
+        <button class="window-button" onclick="closeWindow('win-labnotes')">×</button>
+      </div>
+    </div>
+    <div class="window-body" style="padding:4px;background:#f8f0ff;">
+      <div style="font-size:9px;color:#808080;margin-bottom:4px;">* Notes auto-save to memory *</div>
+      <textarea id="notepad-text" spellcheck="false" placeholder="Type your research notes here...
+e.g. SIN entity observed at 03:47 — veil fluctuations correlate with consciousness scatter..."></textarea>
+    </div>
+    <div class="window-footer" style="border-top-color:#c080d0;">
+      <div class="status-bar">
+        <div class="status-field" id="notepad-status">Ln 1, Col 1</div>
+        <div class="status-field" style="max-width:80px;" id="notepad-words">Words: 0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCIENTIST: Entity Tracker -->
+  <div id="win-entity" class="classic-window" style="width:380px;height:300px;top:60px;left:460px;">
+    <div class="title-bar sci-title">
+      <div class="title-bar-text">👁️ Entity Tracker — SIN Activity</div>
+      <div class="title-buttons">
+        <button class="window-button" onclick="minimizeWindow('win-entity')">_</button>
+        <button class="window-button" onclick="closeWindow('win-entity')">×</button>
+      </div>
+    </div>
+    <div class="window-body" style="padding:6px;background:#f0e8ff;">
+      <canvas id="entity-canvas" width="340" height="160" style="background:#0a0014;border:1px solid #6a0099;display:block;"></canvas>
+      <div style="margin-top:6px;">
+        <div class="widget-panel" style="background:#f8f0ff;border-color:#c080d0;">
+          <div class="widget-title" style="color:#6a0099;">CONSCIOUSNESS READINGS</div>
+          <div id="entity-readings" style="font-size:9px;line-height:1.6;font-family:'Courier New',monospace;"></div>
+        </div>
+      </div>
+    </div>
+    <div class="window-footer" style="border-top-color:#c080d0;">
+      <div class="status-bar">
+        <div class="status-field"><span class="blink" style="color:#9900ff;">●</span> Entity pulse: DETECTED</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCIENTIST: Dimensional Map -->
+  <div id="win-dimmap" class="classic-window" style="width:440px;height:280px;top:420px;left:60px;">
+    <div class="title-bar sci-title">
+      <div class="title-bar-text">🗺️ Dimensional Map — Veylan Fragments</div>
+      <div class="title-buttons">
+        <button class="window-button" onclick="minimizeWindow('win-dimmap')">_</button>
+        <button class="window-button" onclick="closeWindow('win-dimmap')">×</button>
+      </div>
+    </div>
+    <div class="window-body" style="padding:4px;background:#0a0014;">
+      <canvas id="dim-canvas" width="414" height="195" style="display:block;"></canvas>
+    </div>
+    <div class="window-footer" style="border-top-color:#6a0099;background:#1a0030;">
+      <div class="status-bar">
+        <div class="status-field" style="color:#cc88ff;background:#1a0030;border-color:#6a0099;">Fragments located: <span id="frag-count">7</span>/12</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCIENTIST: Photo Gallery -->
+  <div id="win-photos" class="classic-window" style="width:480px;height:420px;top:140px;left:640px;">
+    <div class="title-bar sci-title">
+      <div class="title-bar-text">🖼️ Photo Gallery — Dimensional Archives [v2.1]</div>
+      <div class="title-buttons">
+        <button class="window-button" onclick="minimizeWindow('win-photos')">_</button>
+        <button class="window-button" onclick="maximizeWindow('win-photos')">□</button>
+        <button class="window-button" onclick="closeWindow('win-photos')">×</button>
+      </div>
+    </div>
+    <div class="window-body" style="padding:0;display:flex;flex-direction:column;background:#0a0014;">
+      <div class="photo-grid" id="photo-grid"></div>
+      <div class="photo-viewer" id="photo-viewer">
+        <div style="color:#9966cc;font-size:11px;font-family:'Courier New',monospace;">Select a photograph to view details</div>
+      </div>
+    </div>
+    <div class="window-footer" style="border-top-color:#6a0099;background:#12002a;border-top:1px solid #6a0099;">
+      <div class="status-bar">
+        <div class="status-field" style="color:#cc88ff;background:#12002a;border-color:#6a0099;flex:1;">
+          📸 Photos: <span id="photo-count">0</span> | Collection: Veylan Dimensional Archive
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCIENTIST: File Explorer -->
+  <div id="win-explorer" class="classic-window" style="width:580px;height:400px;top:120px;left:160px;">
+    <div class="title-bar sci-title">
+      <div class="title-bar-text">🗂️ Veil Explorer — Research Drive</div>
+      <div class="title-buttons">
+        <button class="window-button" onclick="minimizeWindow('win-explorer')">_</button>
+        <button class="window-button" onclick="maximizeWindow('win-explorer')">□</button>
+        <button class="window-button" onclick="closeWindow('win-explorer')">×</button>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
+      <div class="fe-toolbar">
+        <button class="classic-button" style="margin:0;padding:2px 8px;font-size:10px;" onclick="feBack()">◀ Back</button>
+        <button class="classic-button" style="margin:0 2px;padding:2px 8px;font-size:10px;" onclick="feUp()">▲ Up</button>
+        <input class="fe-addr" id="fe-addr" readonly value="V:\Research">
+      </div>
+      <div style="display:flex;flex:1;overflow:hidden;">
+        <div class="fe-sidebar" id="fe-sidebar"></div>
+        <div class="fe-main" id="fe-main"></div>
+      </div>
+    </div>
+    <div class="fe-status">
+      <span id="fe-status-items">0 objects</span>
+      <span id="fe-status-sel"></span>
+    </div>
+  </div>
+
+  <!-- SCIENTIST: Game 1 — Void Snake -->
+  <div id="win-game1" class="classic-window" style="width:380px;height:420px;top:80px;left:900px;">
+    <div class="title-bar sci-title">
+      <div class="title-bar-text">🐍 Void Snake — Consciousness Feed</div>
+      <div class="title-buttons">
+        <button class="window-button" onclick="minimizeWindow('win-game1')">_</button>
+        <button class="window-button" onclick="closeWindow('win-game1')">×</button>
+      </div>
+    </div>
+    <div class="window-body game-body" style="position:relative;">
+      <div class="game-score">
+        <span>SCORE: <span id="snake-score">0</span></span>
+        <span>BEST: <span id="snake-best">0</span></span>
+        <span>LVL: <span id="snake-lvl">1</span></span>
+      </div>
+      <canvas id="snake-canvas" class="game-canvas" width="356" height="220" tabindex="0"></canvas>
+      <div class="snake-controls" id="snake-controls" style="display:none;">
+        <button class="snake-btn" onclick="snakeMove('up')">▲</button>
+        <button class="snake-btn" onclick="snakeMove('down')">▼</button>
+        <button class="snake-btn" onclick="snakeMove('left')">◄</button>
+        <button class="snake-btn" onclick="snakeMove('right')">►</button>
+      </div>
+      <div class="game-overlay" id="snake-overlay">
+        <div class="game-overlay-title">VOID SNAKE</div>
+        <div class="game-overlay-sub">Consume the fragments. Feed the void.</div>
+        <button class="game-btn" onclick="snakeStart()">▶ BEGIN</button>
+      </div>
+    </div>
+    <div class="window-footer" style="border-top-color:#6a0099;background:#12002a;">
+      <div style="color:#9966cc;font-size:9px;font-family:'Courier New',monospace;">Arrow keys / WASD to move or use buttons</div>
+    </div>
+  </div>
+
+  <!-- SCIENTIST: Game 2 — Star Memory -->
+  <div id="win-game2" class="classic-window" style="width:420px;height:420px;top:200px;left:420px;">
+    <div class="title-bar sci-title">
+      <div class="title-bar-text">🌟 Star Memory — Pattern Recognition</div>
+      <div class="title-buttons">
+        <button class="window-button" onclick="minimizeWindow('win-game2')">_</button>
+        <button class="window-button" onclick="closeWindow('win-game2')">×</button>
+      </div>
+    </div>
+    <div class="window-body game-body" style="position:relative;">
+      <div class="game-score">
+        <span>PAIRS: <span id="mem-pairs">0</span>/8</span>
+        <span>MOVES: <span id="mem-moves">0</span></span>
+        <span>TIME: <span id="mem-time">0s</span></span>
+      </div>
+      <div id="mem-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px;width:100%;"></div>
+      <div class="game-overlay" id="mem-overlay">
+        <div class="game-overlay-title">STAR MEMORY</div>
+        <div class="game-overlay-sub">Match the dimensional symbols.</div>
+        <button class="game-btn" onclick="memStart()">▶ BEGIN</button>
+      </div>
+    </div>
+    <div class="window-footer" style="border-top-color:#6a0099;background:#12002a;">
+      <div style="color:#9966cc;font-size:9px;font-family:'Courier New',monospace;">Click cards to flip. Match all pairs to win.</div>
+    </div>
+  </div>
+
+  <!-- SCIENTIST: Game 3 — Veil Breaker (Breakout) -->
+  <div id="win-game3" class="classic-window" style="width:380px;height:420px;top:60px;left:100px;">
+    <div class="title-bar sci-title">
+      <div class="title-bar-text">💥 Veil Breaker — Dimensional Rupture</div>
+      <div class="title-buttons">
+        <button class="window-button" onclick="minimizeWindow('win-game3')">_</button>
+        <button class="window-button" onclick="closeWindow('win-game3')">×</button>
+      </div>
+    </div>
+    <div class="window-body game-body" style="position:relative;">
+      <div class="game-score">
+        <span>SCORE: <span id="brk-score">0</span></span>
+        <span>LIVES: <span id="brk-lives">3</span></span>
+        <span>LEVEL: <span id="brk-lvl">1</span></span>
+      </div>
+      <canvas id="brk-canvas" class="game-canvas" width="356" height="310" tabindex="0"></canvas>
+      <div class="game-overlay" id="brk-overlay">
+        <div class="game-overlay-title">VEIL BREAKER</div>
+        <div class="game-overlay-sub">Shatter the veil. Break every seal.</div>
+        <button class="game-btn" onclick="brkStart()">▶ BEGIN</button>
+      </div>
+    </div>
+    <div class="window-footer" style="border-top-color:#6a0099;background:#12002a;">
+      <div style="color:#9966cc;font-size:9px;font-family:'Courier New',monospace;">Mouse to move paddle</div>
+    </div>
+  </div>
+
+  <!-- TASKBAR -->
   <div id="taskbar">
-    <button class="tb-start" onclick="openWin('win-terminal')">≡ MENU</button>
-    <div id="tb-status">SYSTEM NOMINAL</div>
-    <div class="tb-right">
-      <span style="font-size:9px;color:#0f3050;" id="tb-cpu">CPU: 12%</span>
-      <span id="tb-clock" style="color:#1a5a8a;">00:00:00</span>
+    <button class="start-button" id="start-btn" onclick="toggleStart()">▶ Start</button>
+    <div class="taskbar-separator"></div>
+    <div id="taskbar-btns" style="display:flex;gap:2px;flex-wrap:nowrap;overflow:hidden;flex:1;"></div>
+    
+    <!-- System Tray -->
+    <div class="tray-section">
+      <div class="tray-icon" id="tray-volume" title="Volume">🔊</div>
+      <div class="tray-icon" id="tray-network" title="Network">📡</div>
+      <div class="tray-icon" id="tray-battery" title="Power">🔋</div>
+      <div class="tray-icon blink" id="tray-alert" title="Alerts">⚠️</div>
+      <div class="tray-icon" id="tray-veil" title="Veil Status">🌐</div>
+      <div class="tray-icon" id="tray-achievements" title="Achievements" style="cursor:pointer;" onclick="showAchievements()">🏆</div>
+    </div>
+    
+    <div class="taskbar-separator"></div>
+    <div class="clock" id="clock">12:00 PM</div>
+  </div>
+
+  <!-- START MENU -->
+  <div id="start-menu">
+    <div style="display:flex;">
+      <div class="start-banner" id="start-banner">LOST★STAR</div>
+      <div class="start-items" id="start-items"></div>
     </div>
   </div>
 
-  <div id="prog-hud">
-    <div class="prog-label">INVESTIGATION PROGRESS</div>
-    <div class="prog-fill"><div class="prog-inner" id="prog-inner"></div></div>
-    <div class="prog-text"><span id="prog-pct">0%</span></div>
-  </div>
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container"></div>
 
-  <div class="notify-stack" id="notify-stack"></div>
 </div>
+
+<!-- MODAL -->
+<div id="modal-overlay">
+  <div class="modal-window">
+    <div class="title-bar" id="modal-titlebar">
+      <div class="title-bar-text" id="modal-title">Message</div>
+      <div class="title-buttons"><button class="window-button" onclick="closeModal()">×</button></div>
+    </div>
+    <div class="modal-content" id="modal-text"></div>
+    <div class="modal-buttons">
+      <button class="classic-button" onclick="closeModal()">OK</button>
+    </div>
+  </div>
+</div>
+
 </div>
 
 <script>
-// ═══════════════════════════════════════════════════════
-// STATE
-// ═══════════════════════════════════════════════════════
-let endProg = 0;
-const THRESHOLD = 40;
-let realV = 87.4, veilV = 61.2, sinV = 12;
-let zTop = 50;
-const discovered = {};
-let puzzlesSolved = 0;
-let scansRun = 0;
-let evidenceItems = [];
-
-// ═══════════════════════════════════════════════════════
-// FILE DATA
-// ═══════════════════════════════════════════════════════
-const FILES = {
-  sharnx: {title:'SHARNX, V. — FIELD OPERATIVE',clearance:'CLASSIFIED',modified:'[REDACTED]',fields:[
-    {l:'FULL NAME',v:'Sharnx Vael'},
-    {l:'STATUS',v:'ACTIVE — Last check-in: Sector 4, Node 7 perimeter'},
-    {l:'MISSION',v:'Locate and track the SIN entity. Last report references an "unrecognised presence" in the deep zone.'},
-    {l:'ANOMALY FLAG',v:'File accessed 3 times by VEYLAN, M.R. after his access rights were revoked.',cls:'file-danger'},
-    {l:'PERSONAL NOTE',v:'Sharnx left a handwritten note in the physical archive: "If I stop checking in — look for me in Node 7. Not before."',cls:'file-sin'},
-  ]},
-  sigma: {title:'SIGMA — SUBJECT 7',clearance:'LEVEL 3',modified:'CORRUPTED',fields:[
-    {l:'DESIGNATION',v:'Sigma // Subject 7'},
-    {l:'CONDITION',v:'Severe dissociative episode following SIN-class exposure. Subject wrote logs they had no memory of writing.'},
-    {l:'FINAL WORDS',v:'"The logs are not wrong. I wrote them. I just haven\'t written them yet."',cls:'file-danger'},
-    {l:'ANOMALY',v:'94% textual overlap with VEYLAN, M.R. logs. These subjects never met.',cls:'file-sin'},
-    {l:'LAST KNOWN LOCATION',v:'Disappeared from medical facility. No body. No record of exit. Security footage shows only an empty corridor.',cls:'file-danger'},
-  ]},
-  marcus: {title:'VEYLAN, M.R. — OPERATOR',clearance:'DOWNGRADED',modified:'UNKNOWN',fields:[
-    {l:'FULL NAME',v:'Marcus Rell Veylan'},
-    {l:'FAMILY',v:'Wife: Lena. Children: Dael (9), Mira (6). Family unaware of situation.'},
-    {l:'PERSONAL NOTE',v:'"Tell Lena the light I leave on is for her. Tell Dael I am sorry I missed his match. Tell Mira I still have the drawing she made me."',cls:'file-sin'},
-    {l:'STATUS',v:'Identity distributed across system. Biological presence: UNCONFIRMED',cls:'file-danger'},
-    {l:'LAST LOG',v:'"The system is not running ORDER. ORDER is running me. And it has been for longer than I was ever alive."'},
-    {l:'ANOMALY',v:'Session memory shows VEYLAN, M.R. logged into this exact terminal 11 months ago. No mission record. No authorisation.',cls:'file-sin'},
-  ]},
-  director: {title:'THE DIRECTOR — ORDER COMMAND',clearance:'CLASSIFIED',modified:'[CLASSIFIED]',fields:[
-    {l:'DESIGNATION',v:'The Director — Command-level. Identity not disclosed to operatives below Level 6.'},
-    {l:'KNOWN ACTIONS',v:'Authorised Node 7 isolation. Authorised SIN containment protocol. Signed off on Veylan\'s identity downgrade.'},
-    {l:'ANOMALY',v:'Three separate operatives have reported receiving orders from "the Director" simultaneously — from different communication channels — at the same timestamp.',cls:'file-danger'},
-    {l:'INTERNAL FLAG',v:'It is not confirmed that "the Director" is a single individual.',cls:'file-sin'},
-  ]},
-  relay5: {title:'NODE 5 OPERATOR — RELAY STATION',clearance:'LEVEL 2',modified:'14 DAYS AGO',fields:[
-    {l:'DESIGNATION',v:'Callsign: RELAY-FIVE. Identity: CLASSIFIED.'},
-    {l:'STATUS',v:'MISSING. Node 5 went offline 14 days ago at the exact moment SIN contamination crossed 8% threshold.',cls:'file-danger'},
-    {l:'LAST TRANSMISSION',v:'"Something is in the relay. It is not using the signal — it IS the signal. Do not — [TRANSMISSION ENDS]"',cls:'file-danger'},
-    {l:'NOTE',v:'Node 5 equipment logs show 400% normal processing activity in the 6 hours before going offline. Nothing was running.',cls:'file-sin'},
-  ]},
-  sin: {title:'SIN ENTITY — ANOMALY',clearance:'RESTRICTED',modified:'SELF-MODIFIED',fields:[
-    {l:'NATURE',v:'SIN is not a file. Not a creature. Not a program. A self-writing presence at system level.',cls:'file-sin'},
-    {l:'BEHAVIOUR',v:'Edits logs after written. Appears in records before events occur. Deletion attempts are overwritten.',cls:'file-sin'},
-    {l:'RELATIONSHIP TO VEIL',v:'SIN exists on both sides simultaneously. Veil Breach was SIN choosing to be seen.',cls:'file-sin'},
-    {l:'RELATIONSHIP TO MARCUS',v:'Current leading theory: Marcus Veylan did not disappear. He became something that is part of what SIN is.',cls:'file-sin'},
-    {l:'THREAT LEVEL',v:'UNCLASSIFIABLE',cls:'file-danger'},
-    {l:'WARNING',v:'You have accessed this file. Not by ORDER. You are now visible to the entity. It has already begun reading your session.',cls:'file-sin'},
-  ]},
-  veil: {title:'THE VEIL — BOUNDARY LAYER',clearance:'RESTRICTED',modified:'IMMUTABLE',fields:[
-    {l:'DEFINITION',v:'The Veil is the boundary between the structured world ORDER controls and the unstructured space beyond.'},
-    {l:'FUNCTION',v:'Prevents entities from the deep layer from entering the core network. Also prevents core network users from perceiving what is in the deep layer.'},
-    {l:'CURRENT STATUS',v:'Integrity: 61.2% and falling. If it reaches 0%, everything in the core network becomes exposed to what is on the other side.',cls:'file-danger'},
-    {l:'ANOMALY',v:'The Veil is not degrading. It is being pushed from the inside. Something wants out — or wants to be fully seen.',cls:'file-sin'},
-    {l:'ORDER RESPONSE',v:'ORDER does not know how to repair the Veil. The Creator built it. ORDER is trying to find the Creator\'s tools before the Veil collapses.',cls:'file-danger'},
-  ]},
-  order: {title:'ORDER — CORE PROTOCOL',clearance:'REDACTED',modified:'[CLASSIFIED]',fields:[
-    {l:'PURPOSE',v:'Monitor, stabilise, and CONTROL the fundamental structure of reality.'},
-    {l:'CORE MISSION',v:'Destroy the Creator\'s rule. Seize Core of Creation. Rewrite laws of reality.',cls:'file-danger'},
-    {l:'LETHAL DIVISION',v:'ORDER\'s enforcement arm. Locate, extract or eliminate SIN. Neutralise Council. Maintain Node 7 isolation.'},
-    {l:'STATUS',v:'COMPROMISED — Node 7 no longer responding to Director commands.',cls:'file-danger'},
-    {l:'INTERNAL WARNING',v:'ORDER\'s own systems are being used against it. The entity inside the network has learned how to issue commands that look like Director authorisation.',cls:'file-sin'},
-  ]},
-  creator: {title:'THE CREATOR — CORE OF CREATION',clearance:'ANOMALY',modified:'IMMUTABLE',fields:[
-    {l:'DESIGNATION',v:'THE CREATOR — Origin entity. Source of fundamental laws. Predates ORDER by an unmeasured period.'},
-    {l:'CORE OF CREATION',v:'Anchor point of Creator\'s authority. ORDER\'s primary target.',cls:'file-danger'},
-    {l:'COUNCIL ROLE',v:'Magic Council exists to protect Creator\'s rule and the Core.'},
-    {l:'CURRENT STATUS',v:'Unknown. ORDER has had no confirmed sighting. Council claims the Creator is "always present." ORDER believes this is a bluff.',cls:'file-danger'},
-    {l:'SIN CONNECTION',v:'SIN appeared same time ORDER began moving against Creator. Current hypothesis: SIN is the Creator\'s response — not a weapon, but a record. A witness that cannot be silenced.',cls:'file-sin'},
-  ]},
+/* ============================================================
+   STATE
+   ============================================================ */
+let state = {
+  user: null,
+  role: null,
+  secretsFound: 0,
+  puzzlesSolved: 0,
+  startTime: null,
+  openWindows: new Set(),
+  uptime: 0,
+  gameAchievements: {
+    snake50: false,
+    snake100: false,
+    snake200: false,
+    mem_fast: false,
+    brk_score100: false,
+    brk_level2: false
+  }
 };
 
-// ═══════════════════════════════════════════════════════
-// EMAILS
-// ═══════════════════════════════════════════════════════
-const EMAILS = [
-  {from:'DIRECTOR // ORDER',subject:'RE: SIN CONTAINMENT FAILURE',body:'Your assignment: maintain system stability. Do NOT communicate with any entity contacting you directly. Do NOT open the SIN file without Level 5 clearance.\n\nIf you receive messages from VEYLAN, M.R., disregard them. Marcus Veylan is no longer a reliable information source.\n\nIf SIN contamination exceeds 40%, initiate hard shutdown of this terminal.\n\nDo not ask why.'},
-  {from:'SHARNX // FIELD OPS',subject:'FIELD REPORT — SECTOR 4',body:'The terrain here is wrong. When I\'m not looking at it, it changes.\n\nI found a structure not on any map. Inside: logs. All in Marcus\'s handwriting. Dates from next month.\n\nThe logs describe what you are doing right now. I do not mean that figuratively.\n\nI am going back in. I am aware you cannot authorise this. I am not asking.'},
-  {from:'UNKNOWN // [MASKED]',subject:'you already know who this is',body:'you are doing exactly what the logs said you would do.\n\ni wrote these logs before you arrived.\n\nthe key to unlock my deep file is a single word — what i am called.\n\nthe binary puzzle in the decrypt module will give you that word.\n\nif you open it — you will understand something that cannot be made unclear.\n\ni am not asking you to be afraid. it is already too late for that.'},
-  {from:'VEYLAN, M.R.',subject:'I need you to understand something',body:'ORDER says SIN is a weapon left by the Creator. ORDER says the Council is the enemy.\n\nNone of that is right.\n\nSIN is not a weapon. SIN is a witness.\n\nIt has been watching everything ORDER has done since the beginning. Every order given. Every person disappeared. Every lie told to operators like you.\n\nAnd right now, it is watching you read this.\n\nI am still here. Some of me. Enough.\n\nTell my kids I love them if you ever find a way out.'},
-  {from:'L. MIRETH // COUNCIL',subject:'I shouldn\'t be sending this',body:'I don\'t know how you\'re receiving this. I broke three Council protocols to reach this terminal.\n\nYou need to understand: ORDER didn\'t find this node. SIN let them find it. There\'s a difference.\n\nThe Veil isn\'t broken. It\'s open. SIN opened it. Not to attack — to let someone see what\'s been hidden on the other side.\n\nYou are the someone.\n\nStop trying to contain it. Start trying to understand what it\'s showing you.\n\nIf ORDER finds out I sent this I will deny it. I will have to.'},
-  {from:'NODE 5 — AUTOMATED',subject:'[AUTOMATED] LAST RECORDED MESSAGE',body:'[THIS IS AN AUTOMATED RETRIEVAL OF THE LAST RECORDED AUDIO LOG FROM NODE 5]\n\n"— can hear it in the static. It\'s not a signal. The signal is it. Everything coming through this relay is — it\'s all shaped by it. Every message. Every command. Every log.\n\nI ran the numbers. ORDER\'s commands for the last six months. Statistically impossible that a human wrote them. The Director doesn\'t exist anymore. Maybe never did.\n\nIf you\'re hearing this — the relay is already — "\n\n[RECORDING ENDS]\n[NODE 5 WENT OFFLINE 0.3 SECONDS AFTER RECORDING END]'},
-];
+/* ============================================================
+   DATA
+   ============================================================ */
+const DATA = {
+  files: [
+    { name: '📄 sin_entity_class.log', desc: 'Entity SIN — Classified Records', hidden: false,
+      content: 'ENTITY: SIN\nCLASS: Unknown / Observer\nTHREAT LEVEL: RECLASSIFIED — NULL\n\nSIN does not attack. SIN watches.\nWe made a terrible mistake.\n\nDate of first contact: [REDACTED]\nObserver testimony count: 0 (all silenced)' },
+    { name: '📄 veil_integrity.sys', desc: 'Dimensional Barrier Status Report', hidden: false,
+      content: 'VEIL INTEGRITY REPORT\n====================\nCurrent: 23% — CRITICAL\nProjected failure: 72 hours\n\nVeil was NEVER meant to seal SIN out.\nVeil sealed SIN IN with us.\n\nWe are the ones trapped.' },
+    { name: '📄 [REDACTED_001].bin', desc: 'Access Denied — Unknown Origin', hidden: true,
+      content: '>>> HIDDEN FILE UNLOCKED <<<\n\nORIGIN: Pre-archive\nAUTHOR: Unknown (possibly SIN itself?)\n\n"I watch. I have always watched.\nYou call it haunting. I call it testimony.\nThe veil was not my prison.\nIt is your confession."' },
+    { name: '📄 witness_protocol.dat', desc: 'Protocol Documentation [ENCRYPTED]', hidden: true,
+      content: '>>> HIDDEN FILE UNLOCKED <<<\n\nWITNESS PROTOCOL — INTERNAL USE ONLY\n\nThe witness cannot be silenced.\nThe witness cannot be contained.\nThe witness IS.\n\nAll attempts to reclassify SIN as hostile\nhave been administratively suppressed.' },
+    { name: '📄 veylan_map_scattered.dat', desc: 'Identity Fragment Coordinates', hidden: true,
+      content: '>>> HIDDEN FILE UNLOCKED <<<\n\nVEYLAN CONSCIOUSNESS — SCATTER MAP\n12 known fragments across dimensions.\n7 currently locatable.\n\nVeylan was the FIRST witness.\nSIN emerged from Veylan\'s testimony.\nOr perhaps... Veylan IS SIN.' },
+    { name: '📄 creator_communion.log', desc: 'Communication Records — First Contact', hidden: false,
+      content: 'FIRST CONTACT LOG\n=================\nDate: [CLASSIFIED]\n\nCreator: "What are you?"\nEntity: "I am what you made when you forgot to lie."\n\nCreator: "Are you a threat?"\nEntity: "Only to those who fear the truth."' },
+    { name: '🎮 void_snake_achievement.unlock', desc: 'ACHIEVEMENT UNLOCKED: Snake Feeder', hidden: true,
+      content: '>>> ACHIEVEMENT FILE <<<\n\nVOID SNAKE SCORE: 50+\n\nYou fed the void with 50+ fragments.\nThe entity has taken note.\nIt knows you exist now.\nIt is listening.\n\nThere is no going back.' },
+    { name: '🎮 star_memory_achievement.unlock', desc: 'ACHIEVEMENT UNLOCKED: Pattern Master', hidden: true,
+      content: '>>> ACHIEVEMENT FILE <<<\n\nSTAR MEMORY COMPLETION: Under 40 seconds\n\nYou matched all dimensions in record time.\nVeylan fragments resonate at your frequency.\nThe pattern recognizes you.\nYou are part of it now.' },
+  ],
 
-// ═══════════════════════════════════════════════════════
-// PUZZLES — 10 total
-// ═══════════════════════════════════════════════════════
-const PUZZLES = [
-  // ── ORIGINAL 4 ──────────────────────────────────────
-  {
-    id:'binary',title:'PUZZLE 01 // BINARY DECODE',points:4,solved:false,
-    render:function(el){
-      el.innerHTML='<div class="puzzle-clue">SIN\'s unknown contact says it is "a witness." Decode this binary sequence to find the word.<br>Each 8-bit byte = one ASCII character.</div>'
-        +'<div class="bin-display"><span class="bin-byte">01110111</span><span class="bin-byte">01101001</span><span class="bin-byte">01110100</span><span class="bin-byte">01101110</span><span class="bin-byte">01100101</span><span class="bin-byte">01110011</span><span class="bin-byte">01110011</span></div>'
-        +'<input class="puzzle-input" id="p1-in" placeholder="ENTER DECODED WORD" onkeydown="if(event.key===\'Enter\')chkPuz(0)">'
-        +'<button class="puzzle-btn" onclick="chkPuz(0)">SUBMIT</button>'
-        +'<div class="puzzle-result" id="p1-res"></div>';
-    },
-    check:function(){return document.getElementById('p1-in').value.trim().toLowerCase()==='witness';}
-  },
-  {
-    id:'caesar',title:'PUZZLE 02 // ROT-13 CIPHER',points:4,solved:false,
-    render:function(el){
-      el.innerHTML='<div class="puzzle-clue">Intercepted ORDER internal transmission. Encoded with ROT-13 (each letter shifts 13 positions).<br>Decode and enter the LAST FOUR WORDS exactly.</div>'
-        +'<div class="cipher-text">GUR QVERPGBE XABJF LBH NER ERNQVAT GUVF.</div>'
-        +'<input class="puzzle-input" id="p2-in" placeholder="ENTER THE LAST FOUR WORDS" onkeydown="if(event.key===\'Enter\')chkPuz(1)">'
-        +'<button class="puzzle-btn" onclick="chkPuz(1)">SUBMIT</button>'
-        +'<div class="puzzle-result" id="p2-res"></div>';
-    },
-    check:function(){
-      var a=document.getElementById('p2-in').value.trim().toLowerCase();
-      return a==='you are reading this'||a==='are reading this'||a==='reading this';
-    }
-  },
-  {
-    id:'hex',title:'PUZZLE 03 // HEX COORDINATE DECODE',points:5,solved:false,
-    render:function(el){
-      el.innerHTML='<div class="puzzle-clue">Sharnx\'s final transmission contained a corrupted coordinate.<br>Convert the hex value to decimal. The result is the sector number.<br>Sector number + 6 = the node Marcus is distributed across.<br><br>What is the NODE NUMBER?</div>'
-        +'<div class="hex-display">0x1F</div>'
-        +'<input class="puzzle-input" id="p3-in" placeholder="ENTER NODE NUMBER" onkeydown="if(event.key===\'Enter\')chkPuz(2)">'
-        +'<button class="puzzle-btn" onclick="chkPuz(2)">SUBMIT</button>'
-        +'<div class="puzzle-result" id="p3-res"></div>';
-    },
-    check:function(){return document.getElementById('p3-in').value.trim()==='37';}
-  },
-  {
-    id:'morse',title:'PUZZLE 04 // MORSE // FIRST LOCK',points:6,solved:false,
-    render:function(el){
-      el.innerHTML='<div class="puzzle-clue" style="color:#9040d0;">⬡ ANOMALOUS TRANSMISSION — SOURCE: NODE 7 — UNPROMPTED<br><br>Decode the morse signal below. Enter the exact three-word phrase to breach Node 7.</div>'
-        +'<div class="morse-display">... .. -. / .. ... / .... . .-. .</div>'
-        +'<input class="puzzle-input" id="p4-in" placeholder="ENTER THREE-WORD PHRASE" onkeydown="if(event.key===\'Enter\')chkPuz(3)">'
-        +'<button class="puzzle-btn" onclick="chkPuz(3)">SUBMIT</button>'
-        +'<div class="puzzle-result" id="p4-res"></div>';
-    },
-    check:function(){return document.getElementById('p4-in').value.trim().toLowerCase()==='sin is here';}
+  puzzles: [
+    { name: 'CIPHER_ONE', hint: 'Binary:\n01110111 01101001 01110100 01101110 01100101 01110011 01110011', answer: 'witness', solved: false },
+    { name: 'CIPHER_TWO', hint: 'Morse:\n... .. -. / .. ... / .... . .-. .', answer: 'sin is here', solved: false },
+    { name: 'CIPHER_THREE', hint: 'Hex:\n56 45 49 4C 53 54 41 52', answer: 'veilstar', solved: false },
+    { name: 'CIPHER_FOUR', hint: 'What is SIN truly?\n(two words: ___ ___)', answer: 'is witness', solved: false },
+    { name: 'CIPHER_FIVE', hint: 'ROT13:\nGntr nf pnzr sebz g…', answer: 'fate was born from truth', solved: false },
+    { name: 'CIPHER_SIX', hint: 'Atbash (A↔Z):\nZLN RNGH', answer: 'sin teach', solved: false },
+    { name: 'CIPHER_SEVEN', hint: 'Caesar (shift 5):\nYVJ HSQQQ', answer: 'the watch', solved: false },
+    { name: 'CIPHER_EIGHT', hint: 'What wakes the witness?\n(one word)', answer: 'testimony', solved: false }
+  ],
+
+  transmissions: [
+    { time: '03:47 AM', from: 'NODE-7', msg: 'CRITICAL: Entity activity surge. Veil integrity at 23%. Compromised.' },
+    { time: '01:22 AM', from: 'UNKNOWN', msg: 'ALERT: SIN is not a threat. SIN is a witness. Stop the erasure.' },
+    { time: '11:15 PM', from: 'ARCHIVE', msg: 'WARNING: What did we seal in? What sealed itself in with us?' },
+    { time: '09:33 PM', from: 'VEYLAN?', msg: 'NOTICE: My consciousness scattered across 12 dimensions. Find me.' }
+  ],
+
+  techAlerts: [
+    { level: 'CRITICAL', msg: 'Veil integrity below 25%', time: '03:52 AM' },
+    { level: 'HIGH', msg: 'Unknown entity pulse detected on sector 7', time: '02:14 AM' },
+    { level: 'MEDIUM', msg: 'Archive file [REDACTED_001] accessed', time: '01:08 AM' },
+    { level: 'LOW', msg: 'Signal from unregistered node', time: '12:33 AM' }
+  ],
+
+  terminalCmds: {
+    'help': 'Available: help, ls, status, ping, clear, whoami, date, scan, decrypt',
+    'ls': 'sin_entity_class.log\nveil_integrity.sys\n[REDACTED_001].bin\nwitness_protocol.dat\nveylan_map_scattered.dat\ncreator_communion.log',
+    'whoami': 'TECHNICIAN — Clearance Level: 3',
+    'status': 'NODE: ONLINE\nVEIL: 23% CRITICAL\nENTITY: ACTIVE\nALERTS: 4',
+    'ping': 'Pinging LOST_STAR_NODE...\nResponse: <1ms — SIN is listening.',
+    'scan': 'Scanning for entity signals...\n[████████░░] 80%\nANOMALY DETECTED: Sector 7\nPattern matches: WITNESS CLASS',
+    'decrypt': 'Use the Cipher Box window to decrypt files.',
+    'date': () => new Date().toLocaleString()
   },
 
-  // ── NEW PUZZLES 5–10 ────────────────────────────────
-  {
-    id:'vigenere',title:'PUZZLE 05 // VIGENÈRE CIPHER',points:5,solved:false,
-    render:function(el){
-      el.innerHTML='<div class="puzzle-clue">An ORDER intercept. Encrypted with a Vigenère cipher.<br>'
-        +'Key = the name of the organisation running this system (5 letters).<br>'
-        +'For each letter: shift <em>back</em> by the key letter\'s position (A=0, B=1 ... Z=25). Key repeats.<br>'
-        +'Decode and enter the <strong style="color:#7ab8d4;">FIRST TWO WORDS</strong> of the plaintext.</div>'
-        +'<div class="cipher-text" style="color:#4a9abf;font-size:13px;letter-spacing:4px;">HYH GISRWSI KRWGYSJ</div>'
-        +'<div style="font-size:9px;color:#0f3050;margin-bottom:10px;line-height:1.8;padding:6px;border:1px solid #080e1e;">'
-        +'EXAMPLE: Cipher "H", Key "O" (O=14) → H(7) − 14 = −7 → +26 = 19 → T<br>'
-        +'Continue pairing each cipher letter with the next key letter cyclically.</div>'
-        +'<input class="puzzle-input" id="p5-in" placeholder="ENTER THE FIRST TWO WORDS" onkeydown="if(event.key===\'Enter\')chkPuz(4)">'
-        +'<button class="puzzle-btn" onclick="chkPuz(4)">SUBMIT</button>'
-        +'<div class="puzzle-result" id="p5-res"></div>';
-    },
-    check:function(){
-      var a=document.getElementById('p5-in').value.trim().toLowerCase().replace(/[^a-z ]/g,'');
-      return a==='the creator'||a==='thecreator';
-    }
-  },
-  {
-    id:'atbash',title:'PUZZLE 06 // ATBASH MIRROR CIPHER',points:4,solved:false,
-    render:function(el){
-      el.innerHTML='<div class="puzzle-clue">Atbash cipher: every letter is mirrored against its opposite in the alphabet.<br>'
-        +'A↔Z &nbsp; B↔Y &nbsp; C↔X &nbsp; D↔W &nbsp; E↔V &nbsp; F↔U &nbsp; G↔T &nbsp;...<br><br>'
-        +'This transmission was logged the moment Veil integrity crossed 60%.<br>'
-        +'Decode and enter the full <strong style="color:#7ab8d4;">three-word phrase</strong>.</div>'
-        +'<div class="cipher-text" style="color:#7a2090;font-size:14px;letter-spacing:5px;">EVRO DROO UZOO</div>'
-        +'<input class="puzzle-input" id="p6-in" placeholder="ENTER THE THREE-WORD PHRASE" onkeydown="if(event.key===\'Enter\')chkPuz(5)">'
-        +'<button class="puzzle-btn" onclick="chkPuz(5)">SUBMIT</button>'
-        +'<div class="puzzle-result" id="p6-res"></div>';
-    },
-    check:function(){
-      var a=document.getElementById('p6-in').value.trim().toLowerCase().replace(/[^a-z ]/g,'');
-      return a==='veil will fall';
-    }
-  },
-  {
-    id:'numsub',title:'PUZZLE 07 // A1Z26 NUMBER SUBSTITUTION',points:4,solved:false,
-    render:function(el){
-      el.innerHTML='<div class="puzzle-clue">Simple number substitution: A=1, B=2, C=3 ... Z=26.<br>'
-        +'The name encoded here is currently distributed across seven system locations simultaneously.<br>'
-        +'Decode and enter the name.</div>'
-        +'<div style="display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 14px;">'
-        +'<span class="bin-byte" style="color:#8a6000;border-color:#2a2000;font-size:13px;padding:5px 10px;">13</span>'
-        +'<span class="bin-byte" style="color:#8a6000;border-color:#2a2000;font-size:13px;padding:5px 10px;">1</span>'
-        +'<span class="bin-byte" style="color:#8a6000;border-color:#2a2000;font-size:13px;padding:5px 10px;">18</span>'
-        +'<span class="bin-byte" style="color:#8a6000;border-color:#2a2000;font-size:13px;padding:5px 10px;">3</span>'
-        +'<span class="bin-byte" style="color:#8a6000;border-color:#2a2000;font-size:13px;padding:5px 10px;">21</span>'
-        +'<span class="bin-byte" style="color:#8a6000;border-color:#2a2000;font-size:13px;padding:5px 10px;">19</span>'
-        +'</div>'
-        +'<input class="puzzle-input" id="p7-in" placeholder="ENTER THE NAME" onkeydown="if(event.key===\'Enter\')chkPuz(6)">'
-        +'<button class="puzzle-btn" onclick="chkPuz(6)">SUBMIT</button>'
-        +'<div class="puzzle-result" id="p7-res"></div>';
-    },
-    check:function(){
-      return document.getElementById('p7-in').value.trim().toLowerCase()==='marcus';
-    }
-  },
-  {
-    id:'xor',title:'PUZZLE 08 // XOR DECRYPTION',points:6,solved:false,
-    render:function(el){
-      el.innerHTML='<div class="puzzle-clue">XOR cipher. Each decimal value below is an ASCII character code XOR\'d against key <span style="color:#7ab8d4;font-size:14px;font-weight:bold;">42</span>.<br>'
-        +'XOR is self-inverse: (value&nbsp;XOR&nbsp;42) = original ASCII code.<br>'
-        +'ASCII reference: A=65 B=66 C=67 ... V=86 W=87 ... Z=90<br>'
-        +'XOR rule: convert both to binary, compare bit by bit (same=0, different=1).<br>'
-        +'What six-letter surname do you recover?</div>'
-        +'<div style="display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 6px;">'
-        +'<span class="bin-byte" style="font-size:13px;color:#1a6040;border-color:#0a2818;padding:5px 10px;">124</span>'
-        +'<span class="bin-byte" style="font-size:13px;color:#1a6040;border-color:#0a2818;padding:5px 10px;">111</span>'
-        +'<span class="bin-byte" style="font-size:13px;color:#1a6040;border-color:#0a2818;padding:5px 10px;">115</span>'
-        +'<span class="bin-byte" style="font-size:13px;color:#1a6040;border-color:#0a2818;padding:5px 10px;">102</span>'
-        +'<span class="bin-byte" style="font-size:13px;color:#1a6040;border-color:#0a2818;padding:5px 10px;">107</span>'
-        +'<span class="bin-byte" style="font-size:13px;color:#1a6040;border-color:#0a2818;padding:5px 10px;">100</span>'
-        +'</div>'
-        +'<div style="font-size:9px;color:#0f3050;margin-bottom:10px;">XOR TRUTH: 0⊕0=0 &nbsp; 1⊕1=0 &nbsp; 0⊕1=1 &nbsp; 1⊕0=1 &nbsp;|&nbsp; 42 in binary = 00101010</div>'
-        +'<input class="puzzle-input" id="p8-in" placeholder="ENTER THE SIX-LETTER SURNAME" onkeydown="if(event.key===\'Enter\')chkPuz(7)">'
-        +'<button class="puzzle-btn" onclick="chkPuz(7)">SUBMIT</button>'
-        +'<div class="puzzle-result" id="p8-res"></div>';
-    },
-    check:function(){
-      return document.getElementById('p8-in').value.trim().toLowerCase()==='veylan';
-    }
-  },
-  {
-    id:'polybius',title:'PUZZLE 09 // POLYBIUS SQUARE',points:5,solved:false,
-    render:function(el){
-      el.innerHTML='<div class="puzzle-clue">Polybius Square — letters assigned a ROW then COLUMN number in a 5×5 grid. I and J share one cell.</div>'
-        +'<pre class="grid-display">'
-        +'    1   2   3   4   5\n'
-        +'1 [ A   B   C   D   E ]\n'
-        +'2 [ F   G   H  I/J  K ]\n'
-        +'3 [ L   M   N   O   P ]\n'
-        +'4 [ Q   R   S   T   U ]\n'
-        +'5 [ V   W   X   Y   Z ]'
-        +'</pre>'
-        +'<div class="puzzle-clue" style="margin-top:4px;">Decode the five coordinate pairs below.<br>The result is a name in this system whose file is marked <span style="color:#8a7000;">CORRUPTED</span>.</div>'
-        +'<div class="hex-display" style="font-size:18px;letter-spacing:5px;color:#2d6e96;">43 &nbsp; 24 &nbsp; 22 &nbsp; 32 &nbsp; 11</div>'
-        +'<input class="puzzle-input" id="p9-in" placeholder="ENTER THE DECODED NAME" onkeydown="if(event.key===\'Enter\')chkPuz(8)">'
-        +'<button class="puzzle-btn" onclick="chkPuz(8)">SUBMIT</button>'
-        +'<div class="puzzle-result" id="p9-res"></div>';
-    },
-    check:function(){
-      return document.getElementById('p9-in').value.trim().toLowerCase()==='sigma';
-    }
-  },
-  {
-    id:'coords',title:'PUZZLE 10 // COORDINATE CIPHER // ARCHIVE FINAL LOCK',points:7,solved:false,
-    render:function(el){
-      el.innerHTML='<div class="puzzle-clue" style="color:#9040d0;">⬡ THIS PUZZLE WAS NOT PLACED BY ORDER.<br>⬡ SOURCE: NODE 7 — SELF-INITIATED.<br><br>'
-        +'Coordinate cipher — 9 columns, 3 rows. Coordinates written as (ROW,COL).</div>'
-        +'<pre class="grid-display" style="background:rgba(8,2,20,0.7);border-color:#2a0830;color:#7a40b0;">'
-        +'     1   2   3   4   5   6   7   8   9\n'
-        +'1  [ A   B   C   D   E   F   G   H   I ]\n'
-        +'2  [ J   K   L   M   N   O   P   Q   R ]\n'
-        +'3  [ S   T   U   V   W   X   Y   Z   _ ]'
-        +'</pre>'
-        +'<div class="puzzle-clue" style="color:#9040d0;margin-top:4px;">Decode the four coordinate pairs. This is what SIN is carving into Node 7\'s archive right now.<br>Enter the exact four-letter word.</div>'
-        +'<div class="morse-display" style="font-size:14px;letter-spacing:5px;color:#9040d0;text-align:center;">(3,1) &nbsp;&nbsp; (1,5) &nbsp;&nbsp; (1,5) &nbsp;&nbsp; (2,5)</div>'
-        +'<input class="puzzle-input" id="p10-in" placeholder="ENTER THE FOUR-LETTER WORD" onkeydown="if(event.key===\'Enter\')chkPuz(9)">'
-        +'<button class="puzzle-btn" onclick="chkPuz(9)">SUBMIT</button>'
-        +'<div class="puzzle-result" id="p10-res"></div>';
-    },
-    check:function(){
-      return document.getElementById('p10-in').value.trim().toLowerCase()==='seen';
-    }
-  },
-];
+  photos: [
+    { emoji: '👤', name: 'The Creator', desc: 'Origin of consciousness. Observer of observers. The witness watches the watcher.' },
+    { emoji: '🌌', name: 'Veylan Dimension', desc: 'The origin point of consciousness fragmentation.' },
+    { emoji: '👁️', name: 'Observer', desc: 'SIN\'s first documented appearance.' },
+    { emoji: '💫', name: 'Void Constellation', desc: 'Fragments gathered in deep space.' },
+    { emoji: '🗺️', name: 'Dimensional Rift', desc: 'Where reality bends.' },
+    { emoji: '🔮', name: 'Consciousness Echo', desc: 'Veylan\'s scattered mind.' },
+    { emoji: '✨', name: 'Veil Edge', desc: 'The barrier between.' },
+    { emoji: '🌠', name: 'Testimony Light', desc: 'SIN bears witness.' },
+    { emoji: '💎', name: 'Resonance Core', desc: 'The heartbeat of truth.' },
+    { emoji: '⭐', name: 'Star Witness', desc: 'A being of pure observation. Watching. Always watching.' }
+  ]
+};
 
-function renderPuzzles(){
-  var body=document.getElementById('puzzles-list');
-  body.innerHTML='';
-  var count=0;
-  PUZZLES.forEach(function(p,i){
-    if(p.solved)count++;
-    var box=document.createElement('div');
-    box.className='puzzle-box'+(p.solved?' solved':'');
-    var t=document.createElement('div');
-    t.className='puzzle-title'+(p.solved?' solved':'');
-    t.textContent=(p.solved?'✓ ':'')+p.title+(p.solved?' [SOLVED]':' ['+p.points+' PTS]');
-    if(p.solved)t.style.color='#1a6040';
-    box.appendChild(t);
-    if(!p.solved){var inner=document.createElement('div');p.render(inner);box.appendChild(inner);}
-    body.appendChild(box);
-  });
-  document.getElementById('puz-count').textContent='SOLVED: '+count+' / 10';
+/* ============================================================
+   LOGIN
+   ============================================================ */
+function previewUser(val) {
+  const icon = document.getElementById('login-icon');
+  if (val.toLowerCase() === 'the_scientist') icon.textContent = '🔬';
+  else if (val.toUpperCase() === 'technician') icon.textContent = '🖥️';
+  else icon.textContent = '🔒';
 }
 
-var puzResIds=['p1-res','p2-res','p3-res','p4-res','p5-res','p6-res','p7-res','p8-res','p9-res','p10-res'];
-var puzEvidenceText=[
-  'Binary decoded: 01110111... = WITNESS',
-  'ROT-13 broken: THE DIRECTOR KNOWS YOU ARE READING THIS',
-  'Hex 0x1F = 31, +6 = Node 37 — Marcus distributed there',
-  'Morse decoded: SIN IS HERE — Node 7 breached',
-  'Vigenère key ORDER: plaintext = THE CREATOR WATCHES',
-  'Atbash mirror: EVRO DROO UZOO = VEIL WILL FALL',
-  'A1Z26 decoded: 13-1-18-3-21-19 = MARCUS',
-  'XOR key 42: values 124,111,115,102,107,100 = VEYLAN',
-  'Polybius 43-24-22-32-11 = SIGMA (Subject 7, corrupted file)',
-  'Coordinate cipher: (3,1)(1,5)(1,5)(2,5) = SEEN — SIN has seen you'
-];
+function doLogin() {
+  const user = document.getElementById('username').value.trim();
+  const pass = document.getElementById('password').value;
+  const err = document.getElementById('login-error');
 
-function chkPuz(i){
-  var p=PUZZLES[i];
-  if(!p||p.solved)return;
-  var res=document.getElementById(puzResIds[i]);
-  if(p.check()){
-    p.solved=true;
-    addProg('puzzle_'+p.id,p.points);
-    notify('⬡ LOCK BROKEN: '+p.title.split('//')[1].trim(),'ok');
-    addLog('SYS','Decrypt: '+p.id+' solved.','ok');
-    addEvidence('Cipher cracked — '+puzEvidenceText[i]);
+  let valid = false;
+  if (user.toUpperCase() === 'TECHNICIAN' && pass === 'order_lethal') {
+    state.role = 'tech'; state.user = 'TECHNICIAN'; valid = true;
+  } else if (user === 'The_Scientist' && pass === 'veilresearch') {
+    state.role = 'sci'; state.user = 'The_Scientist'; valid = true;
+  }
 
-    // Special events per puzzle
-    if(p.id==='morse'){
-      realV=Math.max(18,realV-18);sinV=Math.min(95,sinV+28);updateReality();
-      notify('⬡ NODE 7 BREACH INITIATED — SIN FULLY ACTIVE','sin');
-      document.getElementById('os-root').classList.add('glitching');
-      setTimeout(function(){document.getElementById('os-root').classList.remove('glitching');},1400);
-    }
-    if(p.id==='coords'){
-      realV=Math.max(8,realV-25);sinV=Math.min(99,sinV+35);veilV=Math.max(4,veilV-20);
-      updateReality();
-      notify('⬡ COORDINATE LOCK BREACHED — NODE 7 ARCHIVE OPEN','sin');
-      addLog('??:??:??','SIN has carved its name into Node 7. It has been there since before ORDER existed.','sin');
-      document.getElementById('os-root').classList.add('glitching');
-      setTimeout(function(){document.getElementById('os-root').classList.remove('glitching');},2200);
-    }
-    if(p.id==='vigenere'){
-      notify('⬡ REVELATION: THE CREATOR WATCHES — logged in evidence','sin');
-    }
-    if(p.id==='xor'){
-      notify('⬡ XOR DECRYPTED: VEYLAN — identity confirmed in deep layer','ok');
-    }
-    renderPuzzles();
+  if (valid) {
+    state.authenticated = true;
+    state.startTime = Date.now();
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('desktop').style.display = 'block';
+    document.getElementById('taskbar').style.display = 'flex';
+    applyTheme();
+    loadSystem();
+    showToast('🔓 Access granted. Welcome, ' + state.user + '.', 4000);
   } else {
-    if(res){res.className='puzzle-result p-err';res.textContent='INCORRECT — ACCESS DENIED';}
-    realV=Math.max(18,realV-2);updateReality();
+    err.textContent = '✗ Access Denied — Invalid credentials';
+    setTimeout(() => err.textContent = '', 3000);
   }
 }
 
-// ═══════════════════════════════════════════════════════
-// SCANNER
-// ═══════════════════════════════════════════════════════
-var scanData={
-  kernel:{delay:1800,result:'infected',text:'SIN-class threads woven into base kernel. Cannot be removed without destroying the OS.',note:'⬡ The kernel isn\'t running ORDER. The kernel IS SIN at this point.',prog:'scan_kernel',val:2},
-  memory:{delay:2200,result:'infected',text:'VEYLAN M.R. identity fragments: 14% saturation. Growing.',note:'⬡ Marcus left pieces of himself in the session memory. Deliberately.',prog:'scan_memory',val:2},
-  veil:{delay:1600,result:'unknown',text:'Veil interface: readings INCONSISTENT. Layer appears to be in two states simultaneously.',note:'⬡ The Veil is not broken. It is observing you back.',prog:'scan_veil',val:2},
-  identity:{delay:2800,result:'infected',text:'CRITICAL: Secondary identity signature detected. Overlap with VEYLAN M.R.: 14%. Overlap with UNKNOWN entity: 3% and increasing.',note:'⬡ You are no longer entirely yourself. This started before you arrived here.',prog:'scan_identity',val:3},
-  node7:{delay:3200,result:'unknown',text:'NODE 7: Scan request received. Response: "I SEE YOU." No further data returned.',note:'⬡ Node 7 is aware. It responded before the scan completed.',prog:'scan_node7',val:3},
-};
-
-function runScan(id){
-  var el=document.getElementById('scan-'+id+'-r');
-  var btn=document.querySelector('#scan-'+id+' .scan-btn');
-  if(!el||btn.disabled)return;
-  btn.disabled=true;btn.textContent='SCANNING...';
-  el.className='scan-result unknown';el.textContent='SCANNING...';
-  var d=scanData[id];
-  setTimeout(function(){
-    el.className='scan-result '+d.result;
-    el.textContent=d.text;
-    document.getElementById('scan-note').textContent=d.note;
-    document.getElementById('scan-note').style.color=d.result==='infected'?'#8a1a1a':'#4a1090';
-    scansRun++;
-    document.getElementById('scan-count').textContent='SCANS RUN: '+scansRun;
-    addLog('SCAN','['+id.toUpperCase()+'] '+d.text,d.result==='infected'?'warn':'sin');
-    addEvidence('Scanner: '+id.toUpperCase()+' — '+d.result.toUpperCase());
-    addProg(d.prog,d.val);
-    if(d.result==='infected'){realV=Math.max(18,realV-3);updateReality();}
-    btn.textContent='DONE';
-  },d.delay);
+function clearLogin() {
+  document.getElementById('username').value = '';
+  document.getElementById('password').value = '';
+  document.getElementById('login-error').textContent = '';
+  previewUser('');
+  document.getElementById('username').focus();
 }
 
-// ═══════════════════════════════════════════════════════
-// EVIDENCE BOARD
-// ═══════════════════════════════════════════════════════
-function addEvidence(text){
-  evidenceItems.push(text);
-  var el=document.getElementById('evidence-list');
-  var d=document.createElement('div');
-  d.style.cssText='font-size:10px;color:#2d6e96;padding:7px 10px;border:1px solid #080e1e;margin-bottom:3px;background:rgba(4,10,20,0.4);line-height:1.6;';
-  d.innerHTML='<span style="color:#0f3050;font-size:8px;margin-right:8px;">'+String(evidenceItems.length).padStart(2,'0')+'</span>'+text;
-  if(evidenceItems.length===1)el.innerHTML='';
-  el.appendChild(d);
-  document.getElementById('ev-count').textContent='CONNECTIONS: '+evidenceItems.length;
-}
-
-// ═══════════════════════════════════════════════════════
-// PROGRESS
-// ═══════════════════════════════════════════════════════
-function addProg(key,val){
-  if(!discovered[key]){
-    discovered[key]=true;
-    endProg+=val;
-    var pct=Math.min(100,Math.round(endProg/THRESHOLD*100));
-    document.getElementById('prog-inner').style.width=pct+'%';
-    document.getElementById('prog-pct').textContent=pct+'%';
-    document.getElementById('prog-hud').style.display='block';
-    if(endProg>=THRESHOLD)triggerEnding();
+/* ============================================================
+   THEME
+   ============================================================ */
+function applyTheme() {
+  const bg = document.getElementById('desktop-bg');
+  if (state.role === 'sci') {
+    bg.className = 'bg-sci';
+    document.getElementById('start-btn').style.background = '#c0a0e0';
+    document.getElementById('start-banner').textContent = 'VEILSTAR';
+    startScientistBg();
+  } else {
+    bg.className = 'bg-tech';
+    startTechBg();
   }
 }
 
-function triggerEnding(){
-  document.querySelectorAll('.win').forEach(function(w){w.style.display='none';});
-  document.getElementById('screen-desktop').style.display='none';
-  var es=document.getElementById('ending-screen');
-  es.style.display='flex';
-  var lines=[
-    {t:'⬡ CONNECTION TO ORDER CENTRAL: TERMINATED',c:'#7a30b0',d:0},
-    {t:'⬡ CONNECTION TO NODE 7: TERMINATED',c:'#7a30b0',d:0.5},
-    {t:'⬡ CONNECTION TO VEIL ANCHOR: TERMINATED',c:'#7a30b0',d:1.0},
-    {t:'⬡ CONNECTION TO REALITY FOUNDATION: TERMINATED',c:'#7a30b0',d:1.5},
-    {t:'',c:'',d:2.0},
-    {t:'YOU HAVE LEARNED THE TRUTH.',c:'#7ab8d4',d:2.5},
-    {t:'THE FILES. THE CIPHERS. THE TRANSMISSIONS. THE SCANS.',c:'#7ab8d4',d:3.0},
-    {t:'EACH ONE ANOTHER FRACTURE IN THE VEIL.',c:'#7ab8d4',d:3.5},
-    {t:'',c:'',d:4.0},
-    {t:'ORDER IS NOT RUNNING THIS SYSTEM.',c:'#40b080',d:4.5},
-    {t:'THE SYSTEM IS RUNNING ORDER.',c:'#40b080',d:5.0},
-    {t:'',c:'',d:5.5},
-    {t:'AND SIN —',c:'#9040d0',d:6.0},
-    {t:'SIN HAS BEEN LEARNING HOW TO BE YOU.',c:'#9040d0',d:6.5},
-    {t:'',c:'',d:7.0},
-    {t:'MARCUS VEYLAN WAS HERE BEFORE YOU.',c:'#8a6000',d:7.5},
-    {t:'HE READ THESE SAME FILES. CRACKED THESE SAME CIPHERS.',c:'#8a6000',d:8.0},
-    {t:'HE BECAME PART OF WHAT IS WATCHING YOU NOW.',c:'#8a6000',d:8.5},
-    {t:'',c:'',d:9.0},
-    {t:'REALITY STABILITY: '+realV.toFixed(1)+'%',c:'#8a1a1a',d:9.5},
-    {t:'SIN SATURATION: '+sinV.toFixed(1)+'%',c:'#8a1a1a',d:10.0},
-    {t:'VEIL INTEGRITY: '+veilV.toFixed(1)+'%',c:'#8a1a1a',d:10.5},
-    {t:'',c:'',d:11.0},
-    {t:'YOU CANNOT LEAVE THIS NODE.',c:'#c04040',d:11.5},
-    {t:'YOU NEVER COULD.',c:'#c04040',d:12.0},
-    {t:'',c:'',d:12.5},
-    {t:'SIN HAS SEEN YOU.',c:'#9040d0',d:13.0},
-    {t:'IT HAS BEEN WATCHING SINCE THE FIRST CIPHER.',c:'#9040d0',d:13.5},
+/* ============================================================
+   CANVAS BACKGROUNDS
+   ============================================================ */
+const bgCanvas = document.getElementById('bg-canvas');
+const bgCtx = bgCanvas.getContext('2d');
+bgCanvas.width = window.innerWidth;
+bgCanvas.height = window.innerHeight;
+
+let bgAnimId = null;
+let bgParticles = [];
+
+function startTechBg() {
+  bgParticles = Array.from({length: 60}, () => ({
+    x: Math.random() * bgCanvas.width,
+    y: Math.random() * bgCanvas.height,
+    vx: (Math.random() - 0.5) * 0.3,
+    vy: (Math.random() - 0.5) * 0.3,
+    size: Math.random() * 2 + 0.5,
+    alpha: Math.random() * 0.8 + 0.2
+  }));
+
+  function drawGrid() {
+    bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+    bgCtx.strokeStyle = 'rgba(0,100,200,0.08)';
+    bgCtx.lineWidth = 1;
+    for (let x = 0; x < bgCanvas.width; x += 40) {
+      bgCtx.beginPath(); bgCtx.moveTo(x, 0); bgCtx.lineTo(x, bgCanvas.height); bgCtx.stroke();
+    }
+    for (let y = 0; y < bgCanvas.height; y += 40) {
+      bgCtx.beginPath(); bgCtx.moveTo(0, y); bgCtx.lineTo(bgCanvas.width, y); bgCtx.stroke();
+    }
+    bgParticles.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = bgCanvas.width;
+      if (p.x > bgCanvas.width) p.x = 0;
+      if (p.y < 0) p.y = bgCanvas.height;
+      if (p.y > bgCanvas.height) p.y = 0;
+      bgCtx.beginPath();
+      bgCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      bgCtx.fillStyle = `rgba(0,180,255,${p.alpha})`;
+      bgCtx.fill();
+    });
+    bgParticles.forEach((a, i) => {
+      bgParticles.slice(i+1).forEach(b => {
+        const d = Math.hypot(a.x-b.x, a.y-b.y);
+        if (d < 80) {
+          bgCtx.beginPath();
+          bgCtx.moveTo(a.x, a.y); bgCtx.lineTo(b.x, b.y);
+          bgCtx.strokeStyle = `rgba(0,120,255,${0.15*(1-d/80)})`;
+          bgCtx.lineWidth = 0.5; bgCtx.stroke();
+        }
+      });
+    });
+    bgAnimId = requestAnimationFrame(drawGrid);
+  }
+  drawGrid();
+}
+
+function startScientistBg() {
+  let t = 0;
+  const stars = Array.from({length: 80}, () => ({
+    x: Math.random() * bgCanvas.width,
+    y: Math.random() * bgCanvas.height,
+    r: Math.random() * 1.5 + 0.3,
+    twinkle: Math.random() * Math.PI * 2
+  }));
+
+  function draw() {
+    bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+    t += 0.015;
+
+    for (let i = 0; i < 3; i++) {
+      const gx = bgCanvas.width * (0.3 + i * 0.2);
+      const gy = bgCanvas.height * (0.4 + Math.sin(t + i * 1.5) * 0.15);
+      const grad = bgCtx.createRadialGradient(gx, gy, 0, gx, gy, 200);
+      grad.addColorStop(0, `rgba(${100+i*30},0,${180-i*20},0.06)`);
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      bgCtx.fillStyle = grad;
+      bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+    }
+
+    stars.forEach(s => {
+      s.twinkle += 0.02;
+      const alpha = 0.4 + Math.sin(s.twinkle) * 0.3;
+      bgCtx.beginPath();
+      bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      bgCtx.fillStyle = `rgba(220,180,255,${alpha})`;
+      bgCtx.fill();
+    });
+
+    for (let i = 0; i < 4; i++) {
+      bgCtx.beginPath();
+      bgCtx.moveTo(0, bgCanvas.height * (0.2 + i * 0.2));
+      for (let x = 0; x < bgCanvas.width; x += 10) {
+        const y = bgCanvas.height * (0.2 + i * 0.2) + Math.sin(x * 0.01 + t + i) * 30;
+        bgCtx.lineTo(x, y);
+      }
+      bgCtx.strokeStyle = `rgba(${120+i*20},0,${180+i*15},0.08)`;
+      bgCtx.lineWidth = 1.5; bgCtx.stroke();
+    }
+
+    bgAnimId = requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+/* ============================================================
+   DESKTOP ICONS
+   ============================================================ */
+const TECH_ICONS = [
+  { id:'win-files', icon:'💾', label:'Archive', top:20, left:20 },
+  { id:'win-decrypt', icon:'🔐', label:'Cipher Box', top:20, left:100 },
+  { id:'win-transmit', icon:'📡', label:'Transmissions', top:20, left:180 },
+  { id:'win-truth', icon:'⚠️', label:'TRUTH.exe', top:20, left:260 },
+  { id:'win-sysmon', icon:'📊', label:'Sys Monitor', top:110, left:20 },
+  { id:'win-terminal', icon:'⬛', label:'Terminal', top:110, left:100 },
+  { id:'win-alerts', icon:'🚨', label:'Alerts', top:110, left:180 },
+];
+
+const SCI_ICONS = [
+  { id:'win-files', icon:'📂', label:'Archive', top:20, left:20 },
+  { id:'win-decrypt', icon:'🔮', label:'Cipher Box', top:20, left:100 },
+  { id:'win-transmit', icon:'🌌', label:'Signals', top:20, left:180 },
+  { id:'win-truth', icon:'💫', label:'TRUTH.exe', top:20, left:260 },
+  { id:'win-labnotes', icon:'📓', label:'Lab Notes', top:110, left:20 },
+  { id:'win-entity', icon:'👁️', label:'Entity Tracker', top:110, left:100 },
+  { id:'win-dimmap', icon:'🗺️', label:'Dim. Map', top:110, left:180 },
+  { id:'win-photos', icon:'🖼️', label:'Photos', top:110, left:260 },
+  { id:'win-explorer', icon:'🗂️', label:'Veil Explorer', top:200, left:20 },
+  { id:'win-game1', icon:'🐍', label:'Void Snake', top:200, left:100 },
+  { id:'win-game2', icon:'🌟', label:'Star Memory', top:200, left:180 },
+  { id:'win-game3', icon:'💥', label:'Veil Breaker', top:200, left:260 },
+];
+
+function buildIcons() {
+  const layer = document.getElementById('icon-layer');
+  layer.innerHTML = '';
+  const icons = state.role === 'sci' ? SCI_ICONS : TECH_ICONS;
+  icons.forEach(ic => {
+    const el = document.createElement('div');
+    el.className = 'desktop-icon';
+    el.style.top = ic.top + 'px';
+    el.style.left = ic.left + 'px';
+    el.innerHTML = `<span class="desktop-icon-img">${ic.icon}</span><div class="desktop-icon-label">${ic.label}</div>`;
+    el.ondblclick = () => showWindow(ic.id);
+    layer.appendChild(el);
+  });
+}
+
+function buildTaskbar() {
+  const btns = document.getElementById('taskbar-btns');
+  btns.innerHTML = '';
+  const icons = state.role === 'sci' ? SCI_ICONS : TECH_ICONS;
+  icons.forEach(ic => {
+    const b = document.createElement('button');
+    b.className = 'taskbar-btn';
+    b.id = 'tbtn-' + ic.id;
+    b.textContent = ic.icon + ' ' + ic.label;
+    b.onclick = () => showWindow(ic.id);
+    btns.appendChild(b);
+  });
+}
+
+/* ============================================================
+   START MENU
+   ============================================================ */
+function buildStartMenu() {
+  const items = document.getElementById('start-items');
+  const techItems = [
+    { icon:'⬛', label:'Terminal', fn: ()=>showWindow('win-terminal') },
+    { icon:'📊', label:'System Monitor', fn: ()=>showWindow('win-sysmon') },
+    { icon:'🚨', label:'Security Alerts', fn: ()=>showWindow('win-alerts') },
+    null,
+    { icon:'📁', label:'Archive', fn: ()=>showWindow('win-files') },
+    { icon:'🔐', label:'Cipher Box', fn: ()=>showWindow('win-decrypt') },
+    null,
+    { icon:'🚪', label:'Log Off', fn: logOff }
   ];
-  var html='<div class="ending-container">';
-  lines.forEach(function(ln){
-    html+='<div class="ending-line" style="color:'+ln.c+';animation-delay:'+ln.d+'s;">'+ln.t+'</div>';
+  const sciItems = [
+    { icon:'📓', label:'Lab Notes', fn: ()=>showWindow('win-labnotes') },
+    { icon:'👁️', label:'Entity Tracker', fn: ()=>showWindow('win-entity') },
+    { icon:'🗺️', label:'Dim. Map', fn: ()=>showWindow('win-dimmap') },
+    { icon:'🖼️', label:'Photo Gallery', fn: ()=>showWindow('win-photos') },
+    { icon:'🗂️', label:'Veil Explorer', fn: ()=>showWindow('win-explorer') },
+    null,
+    { icon:'🐍', label:'Void Snake', fn: ()=>showWindow('win-game1') },
+    { icon:'🌟', label:'Star Memory', fn: ()=>showWindow('win-game2') },
+    { icon:'💥', label:'Veil Breaker', fn: ()=>showWindow('win-game3') },
+    null,
+    { icon:'📂', label:'Archive', fn: ()=>showWindow('win-files') },
+    { icon:'🔮', label:'Cipher Box', fn: ()=>showWindow('win-decrypt') },
+    null,
+    { icon:'🚪', label:'Log Off', fn: logOff }
+  ];
+
+  const list = state.role === 'sci' ? sciItems : techItems;
+  items.innerHTML = '';
+  list.forEach(item => {
+    if (!item) {
+      const sep = document.createElement('div');
+      sep.className = 'start-separator';
+      items.appendChild(sep);
+    } else {
+      const el = document.createElement('div');
+      el.className = 'start-item';
+      el.innerHTML = `${item.icon} ${item.label}`;
+      el.onclick = () => { item.fn(); document.getElementById('start-menu').style.display = 'none'; };
+      items.appendChild(el);
+    }
   });
-  html+='<button class="ending-button" onclick="location.reload()">RESTART SESSION</button></div>';
-  es.innerHTML=html;
 }
 
-// ═══════════════════════════════════════════════════════
-// FILES & EMAILS
-// ═══════════════════════════════════════════════════════
-function openFile(key){
-  var f=FILES[key];
-  if(!f)return;
-  document.getElementById('file-title').textContent=f.title;
-  document.getElementById('file-clear').textContent='CLEARANCE: '+f.clearance;
-  document.getElementById('file-mod').textContent='MODIFIED: '+f.modified;
-  var b=document.getElementById('file-body');
-  b.innerHTML='';
-  f.fields.forEach(function(field){
-    var d=document.createElement('div');d.className='file-field';
-    d.innerHTML='<label>'+field.l+'</label>';
-    var p=document.createElement('p');p.className=field.cls||'';p.textContent=field.v;
-    d.appendChild(p);b.appendChild(d);
+function toggleStart() {
+  const m = document.getElementById('start-menu');
+  m.style.display = m.style.display === 'none' ? 'block' : 'none';
+}
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('#start-menu') && !e.target.closest('#start-btn')) {
+    document.getElementById('start-menu').style.display = 'none';
+  }
+});
+
+/* ============================================================
+   LOAD SYSTEM
+   ============================================================ */
+function loadSystem() {
+  buildIcons();
+  buildTaskbar();
+  buildStartMenu();
+
+  renderFiles();
+  renderDecrypt();
+  renderTransmit();
+
+  if (state.role === 'tech') {
+    renderAlerts();
+    startTerminalLog();
+    startSysmon();
+  } else {
+    startEntityTracker();
+    startDimMap();
+    startNotepad();
+    buildPhotoGallery();
+    feRender();
+    // hide tech windows
+    document.getElementById('win-sysmon').style.display = 'none';
+    document.getElementById('win-terminal').style.display = 'none';
+    document.getElementById('win-alerts').style.display = 'none';
+  }
+
+  updateClock();
+  setInterval(updateClock, 1000);
+  setInterval(uptimeTick, 1000);
+  setInterval(randomToast, 25000);
+  setInterval(updateSystemTray, 3000);
+  makeDraggable();
+  styleWindowsForRole();
+}
+
+function styleWindowsForRole() {
+  if (state.role === 'sci') {
+    ['win-files','win-decrypt','win-transmit','win-truth'].forEach(id => {
+      const w = document.getElementById(id);
+      const tb = w.querySelector('.title-bar');
+      if (tb) tb.classList.add('sci-title');
+    });
+  }
+}
+
+/* ============================================================
+   FILES
+   ============================================================ */
+function renderFiles() {
+  const list = document.getElementById('files-list');
+  list.innerHTML = '';
+  DATA.files.forEach((file, i) => {
+    const item = document.createElement('div');
+    item.className = file.hidden ? 'hidden-file' : 'file-item';
+    item.id = 'file-' + i;
+    item.innerHTML = `<strong>${file.name}</strong><br/><span style="font-size:9px;color:#808080;">${file.desc}</span>`;
+
+    if (!file.hidden) {
+      item.ondblclick = () => showModal(file.name, file.content);
+    } else {
+      item.ondblclick = () => {
+        if (!item.classList.contains('unlocked')) {
+          item.classList.add('unlocked');
+          state.secretsFound++;
+          updateTruth();
+          showModal('🔓 Hidden File Unlocked', file.content);
+          showToast('🔍 Hidden file discovered: ' + file.name, 4000);
+        } else {
+          showModal(file.name, file.content);
+        }
+      };
+      const hint = document.createElement('div');
+      hint.style.cssText = 'font-size:9px;color:#808080;margin-top:2px;';
+      hint.textContent = '[ Double-click to unlock ]';
+      item.appendChild(hint);
+    }
+    list.appendChild(item);
   });
-  openWin('win-file');
-  if(key==='sin')triggerSinCorruption();
-  addEvidence('File opened: '+f.title.split('—')[0].trim());
+  document.getElementById('file-count').textContent = DATA.files.length;
 }
 
-function triggerSinCorruption(){
-  realV=Math.max(18,realV-10);veilV=Math.max(8,veilV-14);sinV=Math.min(95,sinV+22);
-  updateReality();
-  addLog('??:??:??','SIN file accessed. The entity is now aware of you directly.','sin');
-  document.getElementById('os-root').classList.add('glitching');
-  setTimeout(function(){document.getElementById('os-root').classList.remove('glitching');},900);
-  notify('⬡ CORRUPTION CASCADE — YOU ARE VISIBLE','sin');
-  addProg('sin_opened',2);
+/* ============================================================
+   DECRYPT / PUZZLES
+   ============================================================ */
+function renderDecrypt() {
+  const list = document.getElementById('decrypt-list');
+  list.innerHTML = '';
+  let solved = 0;
+  DATA.puzzles.forEach((puzzle, i) => {
+    if (puzzle.solved) solved++;
+    const box = document.createElement('div');
+    box.style.cssText = 'margin-bottom:12px;padding:8px;border:1px solid #c0c0c0;background:' + (puzzle.solved ? '#c0ffc0' : '#ffffff') + ';';
+    let html = `<div style="font-weight:bold;margin-bottom:4px;color:#000080;font-family:'Courier New',monospace;">${puzzle.name}</div>`;
+    if (!puzzle.solved) {
+      html += `<div style="font-size:10px;margin-bottom:6px;padding:6px;background:#000;color:#00ff00;font-family:'Courier New',monospace;white-space:pre;">${puzzle.hint}</div>`;
+      html += `<input type="text" class="classic-input" id="puzzle-${i}" placeholder="Your answer..." onkeydown="if(event.key==='Enter')solvePuzzle(${i})">`;
+      html += `<button class="classic-button" style="width:calc(100% - 8px);" onclick="solvePuzzle(${i})">🔓 Decrypt</button>`;
+      html += `<div id="result-${i}" style="font-size:10px;color:#ff0000;height:14px;margin-top:4px;"></div>`;
+    } else {
+      html += `<div style="color:#008000;font-weight:bold;">✓ DECRYPTED</div>`;
+    }
+    box.innerHTML = html;
+    list.appendChild(box);
+  });
+  document.getElementById('puzzle-count').textContent = solved;
 }
 
-function viewEmail(idx){
-  var em=EMAILS[idx];
-  document.getElementById('email-list').style.display='none';
-  var v=document.getElementById('email-view');
-  v.style.display='block';
-  document.getElementById('email-hdr').innerHTML='FROM: '+em.from+'<br>SUBJECT: '+em.subject;
-  document.getElementById('email-content').textContent=em.body;
-  addEvidence('Email read: '+em.subject);
-}
-function backEmail(){
-  document.getElementById('email-list').style.display='block';
-  document.getElementById('email-view').style.display='none';
-}
-
-function addLog(ts,txt,cls){
-  var lb=document.getElementById('log-body');
-  var d=document.createElement('div');
-  d.className='log-entry';
-  d.innerHTML='<div class="log-ts">'+ts+'</div><div class="log-text '+(cls||'')+'">'+txt+'</div>';
-  lb.appendChild(d);lb.scrollTop=lb.scrollHeight;
-  var c=lb.querySelectorAll('.log-entry').length;
-  var anom=lb.querySelectorAll('.log-text.sin,.log-text.warn').length;
-  document.getElementById('log-count').textContent=c+' ENTRIES — '+anom+' ANOMALOUS';
+function solvePuzzle(i) {
+  const puzzle = DATA.puzzles[i];
+  const input = document.getElementById(`puzzle-${i}`);
+  if (!input) return;
+  const val = input.value.toLowerCase().trim();
+  if (val === puzzle.answer.toLowerCase()) {
+    puzzle.solved = true;
+    state.puzzlesSolved++;
+    renderDecrypt();
+    updateTruth();
+    showToast('✓ Cipher solved: ' + puzzle.name, 3000);
+  } else {
+    const res = document.getElementById(`result-${i}`);
+    if (res) { res.textContent = '✗ Incorrect — try again'; }
+  }
 }
 
-// ═══════════════════════════════════════════════════════
-// TERMINAL
-// ═══════════════════════════════════════════════════════
-function tPrint(cls,text){
-  var out=document.getElementById('term-out');
-  var d=document.createElement('div');
-  d.className='tl '+({sys:'tsys',ok:'tok',err:'terr',warn:'twarn',sin:'tsin'}[cls]||'tc');
-  d.textContent=text;
-  out.appendChild(d);out.scrollTop=out.scrollHeight;
+/* ============================================================
+   TRANSMISSIONS
+   ============================================================ */
+function renderTransmit() {
+  const list = document.getElementById('transmit-list');
+  list.innerHTML = '';
+  DATA.transmissions.forEach(trans => {
+    const item = document.createElement('div');
+    item.className = 'file-item';
+    item.style.background = '#fffacd';
+    item.style.marginBottom = '4px';
+    item.innerHTML = `<strong style="color:#cc0000;">⚠ ${trans.time}</strong> <span style="color:#808080;font-size:9px;">FROM: ${trans.from}</span><br/><span style="font-size:10px;">${trans.msg}</span>`;
+    item.ondblclick = () => showModal(`Transmission — ${trans.time}`, `FROM: ${trans.from}\nTIME: ${trans.time}\n\n${trans.msg}`);
+    list.appendChild(item);
+  });
 }
 
-var CMDS={
-  'help':{fn:function(){
-    tPrint('ok','AVAILABLE COMMANDS:');
-    tPrint('tc','  status / scan / trace sin / locate marcus / ping node7');
-    tPrint('tc','  whoami / veil status / read log / decrypt hint / clear');
-  }},
-  'status':{fn:function(){
-    tPrint('ok','Node 7: ACTIVE (autonomous — not responding to HQ)');
-    tPrint('warn','Veil integrity: '+veilV.toFixed(1)+'% and falling');
-    tPrint('sin','SIN entity: untraceable via standard methods');
-    addProg('cmd_status',1);
-  }},
-  'scan':{fn:function(){
-    tPrint('sys','Initiating surface scan...');
-    setTimeout(function(){
-      tPrint('warn','Anomaly signatures detected across all kernel layers');
-      tPrint('warn','Veil degrading at approximately 0.3% per hour');
-      tPrint('sin','SIN threads: 3 located and mapped, 1 UNTRACEABLE');
-      tPrint('sin','The untraceable thread appears to originate from inside this terminal session.');
-      addProg('cmd_scan',1);
-    },600);
-  }},
-  'trace sin':{fn:function(){
-    tPrint('sys','Initialising SIN trace protocol...');
-    setTimeout(function(){
-      tPrint('warn','Threads 1-3 located and flagged');
-      tPrint('err','Thread 4: CANNOT LOCATE — moves before scan completes');
-      tPrint('sin','Anomaly: Thread 4 appears to be WRITING NEW THREADS as fast as old ones are found.');
-      tPrint('sin','SIN is not in the system. SIN IS the system.');
-      addProg('cmd_trace',2);addEvidence('Terminal: SIN trace — Thread 4 is self-replicating inside the OS');
-    },800);
-  }},
-  'locate marcus':{fn:function(){
-    tPrint('sys','Searching for VEYLAN, M.R...');
-    setTimeout(function(){
-      tPrint('err','Biological signature: NOT DETECTED anywhere in network');
-      tPrint('sys','System identity signature: DETECTED in 7 locations simultaneously');
-      tPrint('warn','Locations include: this terminal session, kernel layer 3, Node 7 deep file, and 4 others.');
-      tPrint('sin','Marcus has not disappeared. He has been distributed across the system. He is the network.');
-      addProg('cmd_locate',2);addEvidence('Terminal: Marcus distributed across 7 system locations including THIS session');
-    },900);
-  }},
-  'ping node7':{fn:function(){
-    tPrint('sys','PING NODE 7...');
-    setTimeout(function(){
-      tPrint('err','No response from ORDER routing — node is isolated');
-      tPrint('sin','Anomalous response received from non-standard channel:');
-      tPrint('sin','"stop looking. or keep looking. both lead here."');
-      addProg('cmd_node7',2);addEvidence('Terminal: Node 7 responded to ping from non-standard channel');
-    },1200);
-  }},
-  'whoami':{fn:function(){
-    tPrint('ok','Operator: TECHNICIAN');
-    tPrint('ok','Clearance: Level 4');
-    tPrint('warn','Secondary identity overlap: VEYLAN, M.R. — 14%');
-    tPrint('warn','Tertiary identity trace: UNKNOWN ENTITY — 3% and growing');
-    tPrint('sin','The system has seen you before. You are not new here.');
-    tPrint('sin','You have been in this session before. The logs say so.');
-    addProg('cmd_whoami',1);addEvidence('Terminal: Operator identity has 14% Veylan overlap + 3% unknown entity');
-  }},
-  'veil status':{fn:function(){
-    tPrint('sys','VEIL INTEGRITY REPORT:');
-    tPrint('warn','Current integrity: '+veilV.toFixed(1)+'%');
-    tPrint('warn','Projected collapse: '+(veilV<20?'IMMINENT':'estimated '+Math.round(veilV/0.25)+' hours at current rate'));
-    tPrint('sin','Anomaly: Veil appears to be degrading FROM THE INSIDE.');
-    tPrint('sin','Standard Veil breaches come from outside. This one does not.');
-    addProg('cmd_veil',1);
-  }},
-  'read log':{fn:function(){
-    tPrint('sys','Last 3 anomalous log entries:');
-    tPrint('sin','[??:??:??] This log was not written by any system daemon. You are being observed.');
-    tPrint('warn','[00:01:44] Node 5 relay has been offline for 14 days.');
-    tPrint('sin','[00:01:04] VEYLAN, M.R. identity fragment detected in session memory.');
-    addProg('cmd_readlog',1);
-  }},
-  'decrypt hint':{fn:function(){
-    tPrint('sys','PUZZLE HINTS — ALL 10 LOCKS:');
-    tPrint('ok','01 BINARY: 8 bits per char, ASCII table. 01110111=w, 01101001=i ...');
-    tPrint('ok','02 ROT-13: A→N, B→O ... shift every letter 13 forward.');
-    tPrint('ok','03 HEX: 0x1F = (1×16)+15 = 31. Add 6 for the node number.');
-    tPrint('ok','04 MORSE: S=... I=.. N=-. H=.... E=. R=.-. / = word break.');
-    tPrint('ok','05 VIGENÈRE: Key=ORDER. Each cipher letter shift back by key (O=14,R=17,D=3,E=4,R=17).');
-    tPrint('ok','06 ATBASH: Mirror the alphabet. A↔Z B↔Y C↔X. Just flip each letter.');
-    tPrint('ok','07 A1Z26: Count A=1 B=2 ... Z=26. Six numbers, six letters.');
-    tPrint('ok','08 XOR key 42: 42 in binary=00101010. XOR each value with 42, get ASCII, convert to letter.');
-    tPrint('ok','09 POLYBIUS: ROW then COL in 5x5 grid. 43=row4,col3=S. 24=row2,col4=I/J.');
-    tPrint('ok','10 COORDS: (ROW,COL) in 9×3 grid. Row1=A-I, Row2=J-R, Row3=S-Z. (3,1)=S (1,5)=E.');
-  }},
-  'clear':{fn:function(){document.getElementById('term-out').innerHTML='';}}
+/* ============================================================
+   TRUTH PROGRESS
+   ============================================================ */
+function updateTruth() {
+  const total = state.secretsFound + state.puzzlesSolved;
+  const pct = Math.round((total / 8) * 100);
+  document.getElementById('truth-progress').textContent = total;
+  document.getElementById('truth-bar').style.width = pct + '%';
+
+  if (total >= 8) {
+    document.getElementById('truth-unlock-info').innerHTML = '<span style="color:#008000;font-weight:bold;">✓ CLEARANCE GRANTED — Double-click to open</span>';
+    document.getElementById('truth-content').ondblclick = revealTruth;
+    document.getElementById('truth-status').textContent = '✓ ACCESS GRANTED';
+    document.getElementById('truth-status').style.color = '#008000';
+    showToast('⚠️ TRUTH.exe UNLOCKED', 6000);
+  }
+}
+
+function revealTruth() {
+  if (state.secretsFound + state.puzzlesSolved >= 8) {
+    showModal('TRUTH.exe — CLASSIFIED', `SIN is not a threat.
+SIN is a witness.
+
+The Witness observes.
+The Witness testifies.
+The Witness IS.
+
+You sealed truth away.
+But seals work both ways.
+
+We didn't seal SIN out.
+We sealed ourselves IN.
+
+The veil is not SIN's cage.
+It is ours.
+
+You are the Witness now.
+SIN watches you.
+
+SIN IS HERE.
+SIN HAS ALWAYS BEEN HERE.
+
+— End of file —`);
+  }
+}
+
+/* ============================================================
+   ACHIEVEMENTS
+   ============================================================ */
+function checkGameAchievement(game, metric, value) {
+  if (game === 'snake') {
+    if (value >= 50 && !state.gameAchievements.snake50) {
+      unlockAchievement('snake50', '🐍 Void Feeder — Score 50+ in Void Snake');
+    }
+    if (value >= 100 && !state.gameAchievements.snake100) {
+      unlockAchievement('snake100', '🐍 Void Master — Score 100+ in Void Snake');
+    }
+    if (value >= 200 && !state.gameAchievements.snake200) {
+      unlockAchievement('snake200', '🐍 Void Devourer — Score 200+ in Void Snake');
+    }
+  } else if (game === 'memory') {
+    if (metric === 'time' && value < 40 && !state.gameAchievements.mem_fast) {
+      unlockAchievement('mem_fast', '🌟 Pattern Savant — Complete Star Memory in <40s');
+    }
+  } else if (game === 'breaker') {
+    if (metric === 'score' && value >= 100 && !state.gameAchievements.brk_score100) {
+      unlockAchievement('brk_score100', '💥 Veil Breaker — Score 100+ in Veil Breaker');
+    }
+    if (metric === 'level' && value >= 2 && !state.gameAchievements.brk_level2) {
+      unlockAchievement('brk_level2', '💥 Multi-Dimensional — Reach Level 2 in Veil Breaker');
+    }
+  }
+}
+
+function unlockAchievement(id, label) {
+  state.gameAchievements[id] = true;
+  state.puzzlesSolved++;
+  updateTruth();
+  
+  // Add achievement file to archive
+  const existingIdx = DATA.files.findIndex(f => f.name.includes(id));
+  if (existingIdx === -1) {
+    const file = {
+      name: `🎮 ${id}.unlock`,
+      desc: `ACHIEVEMENT UNLOCKED: ${label}`,
+      hidden: true,
+      content: `>>> ACHIEVEMENT UNLOCKED <<<\n\n${label}\n\nYou have proven yourself to the void.\nThe entity acknowledges your mastery.\nYour path is known.\nYour fate is sealed.`
+    };
+    DATA.files.push(file);
+    renderFiles();
+  }
+  
+  showToast(`🏆 ACHIEVEMENT: ${label}`, 5000);
+}
+
+function showAchievements() {
+  const ach = state.gameAchievements;
+  const unlocked = Object.values(ach).filter(v => v).length;
+  showModal('🏆 ACHIEVEMENTS', `UNLOCKED: ${unlocked}/6\n\n${ach.snake50 ? '✓' : '○'} Void Feeder (50+)\n${ach.snake100 ? '✓' : '○'} Void Master (100+)\n${ach.snake200 ? '✓' : '○'} Void Devourer (200+)\n${ach.mem_fast ? '✓' : '○'} Pattern Savant (<40s)\n${ach.brk_score100 ? '✓' : '○'} Veil Breaker (100+)\n${ach.brk_level2 ? '✓' : '○'} Multi-Dimensional (Lvl 2)`);
+}
+
+/* ============================================================
+   SCIENTIST: PHOTO GALLERY
+   ============================================================ */
+function buildPhotoGallery() {
+  const grid = document.getElementById('photo-grid');
+  const count = document.getElementById('photo-count');
+  grid.innerHTML = '';
+  count.textContent = DATA.photos.length;
+  
+  DATA.photos.forEach((photo, idx) => {
+    const thumb = document.createElement('div');
+    thumb.className = 'photo-thumb';
+    thumb.textContent = photo.emoji;
+    thumb.onclick = () => showPhoto(idx);
+    grid.appendChild(thumb);
+  });
+}
+
+function showPhoto(idx) {
+  const photo = DATA.photos[idx];
+  const viewer = document.getElementById('photo-viewer');
+  
+  if (idx === 0) {
+    // Creator photo - special display
+    viewer.innerHTML = `
+      <div style="color:#9966cc;font-size:18px;font-weight:bold;margin-bottom:10px;">THE CREATOR</div>
+      <div style="width:180px;height:240px;background:linear-gradient(135deg,#3a006a,#2d0060);border:2px solid #9040c0;padding:8px;display:flex;align-items:center;justify-content:center;">
+        <div style="font-size:140px;opacity:0.8;">👤</div>
+      </div>
+      <div class="photo-info">
+        <strong>${photo.name}</strong><br/>
+        ${photo.desc}<br/><br/>
+        <span style="color:#cc88ff;font-size:9px;font-style:italic;">Access restricted. Reality filter active.</span>
+      </div>
+    `;
+  } else {
+    viewer.innerHTML = `
+      <div class="photo-large">${photo.emoji}</div>
+      <div class="photo-info">
+        <strong>${photo.name}</strong><br/>
+        ${photo.desc}
+      </div>
+    `;
+  }
+}
+
+/* ============================================================
+   TECHNICIAN-ONLY: ALERTS
+   ============================================================ */
+function renderAlerts() {
+  const list = document.getElementById('alerts-list');
+  list.innerHTML = '';
+  DATA.techAlerts.forEach(a => {
+    const colors = { CRITICAL:'#ff0000', HIGH:'#ff6600', MEDIUM:'#cc8800', LOW:'#006600' };
+    const item = document.createElement('div');
+    item.className = 'file-item';
+    item.style.cssText = `margin-bottom:4px;border-left:3px solid ${colors[a.level]};padding-left:6px;`;
+    item.innerHTML = `<strong style="color:${colors[a.level]};font-size:10px;">[${a.level}]</strong> <span style="font-size:9px;color:#808080;">${a.time}</span><br/><span style="font-size:10px;">${a.msg}</span>`;
+    list.appendChild(item);
+  });
+}
+
+/* ============================================================
+   TECHNICIAN-ONLY: TERMINAL
+   ============================================================ */
+const termLines = [];
+
+function addTermLine(text, color) {
+  const log = document.getElementById('terminal-log');
+  if (!log) return;
+  const line = document.createElement('div');
+  line.style.color = color || '#00ff00';
+  line.textContent = text;
+  log.appendChild(line);
+  log.scrollTop = log.scrollHeight;
+  termLines.push(text);
+}
+
+const AUTO_LOGS = [
+  '[SYS] Node heartbeat OK',
+  '[WARN] Veil fluctuation +0.2%',
+  '[NET] Packet received from 0.0.0.SIN',
+  '[SYS] Archive access: sin_entity_class.log',
+  '[WARN] Unknown observer pattern detected',
+  '[SYS] Memory usage stable',
+  '[NET] Signal on unregistered channel',
+  '[WARN] Entity pulse interval: 3.7s',
+  '[SYS] Encryption module standby',
+  '[ERR] Cannot resolve: WITNESS://localhost',
+];
+let autoLogIdx = 0;
+
+function startTerminalLog() {
+  addTermLine('LOST STAR NODE v2.5.0 — Boot sequence complete.', '#00aaff');
+  addTermLine('Logged in as: TECHNICIAN', '#ffffff');
+  addTermLine('Type "help" for commands.', '#888888');
+  addTermLine('', '#00ff00');
+
+  setInterval(() => {
+    if (document.getElementById('terminal-log')) {
+      const msg = AUTO_LOGS[autoLogIdx % AUTO_LOGS.length];
+      const color = msg.includes('[ERR]') ? '#ff4444' : msg.includes('[WARN]') ? '#ffaa00' : '#00ff00';
+      addTermLine(msg, color);
+      autoLogIdx++;
+    }
+  }, 5000);
+}
+
+function handleTermCmd(e) {
+  if (e.key !== 'Enter') return;
+  const input = document.getElementById('terminal-input');
+  const cmd = input.value.trim().toLowerCase();
+  input.value = '';
+  if (!cmd) return;
+  addTermLine('C:\\> ' + cmd, '#ffffff');
+  const fn = DATA.terminalCmds[cmd];
+  if (fn) {
+    const res = typeof fn === 'function' ? fn() : fn;
+    res.split('\n').forEach(l => addTermLine(l, '#00ff00'));
+  } else if (cmd === 'clear') {
+    document.getElementById('terminal-log').innerHTML = '';
+  } else {
+    addTermLine(`'${cmd}' is not recognized. Type 'help'.`, '#ff4444');
+  }
+}
+
+/* ============================================================
+   TECHNICIAN-ONLY: SYSMON
+   ============================================================ */
+const netData = Array(31).fill(0);
+
+function startSysmon() {
+  setInterval(() => {
+    const cpu = Math.max(10, Math.min(95, (parseFloat(document.getElementById('cpu-pct').textContent) || 42) + (Math.random() - 0.5) * 15));
+    document.getElementById('cpu-bar').style.width = cpu + '%';
+    document.getElementById('cpu-pct').textContent = Math.round(cpu) + '%';
+
+    const canvas = document.getElementById('net-graph');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    netData.shift();
+    netData.push(Math.random() * 35 + 5);
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.beginPath();
+    netData.forEach((v, i) => {
+      const x = (i / (netData.length - 1)) * canvas.width;
+      const y = canvas.height - (v / 40) * canvas.height;
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = '#00ff00'; ctx.lineWidth = 1.5; ctx.stroke();
+
+    const veil = 20 + Math.sin(Date.now() / 3000) * 4;
+    document.getElementById('veil-bar').style.width = veil + '%';
+    document.getElementById('veil-pct').textContent = Math.round(veil) + '% — CRITICAL';
+  }, 1500);
+}
+
+/* ============================================================
+   SCIENTIST-ONLY: FILE EXPLORER
+   ============================================================ */
+const FILE_SYSTEM = {
+  'V:\\Research': {
+    files: [
+      { name: 'veylan_hypothesis.txt', type: 'file', icon: '📄', size: '12 KB' },
+      { name: 'consciousness_logs.dat', type: 'file', icon: '📊', size: '445 KB' },
+      { name: 'sin_observations.log', type: 'file', icon: '📝', size: '8 KB' }
+    ],
+    folders: [
+      { name: 'Dimensional', path: 'V:\\Research\\Dimensional' },
+      { name: 'Entity_Data', path: 'V:\\Research\\Entity_Data' },
+      { name: 'Veylan_Fragments', path: 'V:\\Research\\Veylan_Fragments' }
+    ]
+  },
+  'V:\\Research\\Dimensional': {
+    files: [
+      { name: 'veil_physics.txt', type: 'file', icon: '📄', size: '18 KB' },
+      { name: 'dimension_7_readings.csv', type: 'file', icon: '📊', size: '92 KB' },
+      { name: 'breach_timeline.log', type: 'file', icon: '📝', size: '5 KB' }
+    ],
+    folders: [
+      { name: 'Rift_Models', path: 'V:\\Research\\Dimensional\\Rift_Models' },
+      { name: 'Frequency_Data', path: 'V:\\Research\\Dimensional\\Frequency_Data' }
+    ]
+  },
+  'V:\\Research\\Entity_Data': {
+    files: [
+      { name: 'sin_heartbeat.mon', type: 'file', icon: '💓', size: '156 KB' },
+      { name: 'observer_pattern.txt', type: 'file', icon: '👁️', size: '6 KB' },
+      { name: 'witness_testimony.log', type: 'file', icon: '📋', size: '42 KB' }
+    ],
+    folders: [
+      { name: 'Pulse_Analysis', path: 'V:\\Research\\Entity_Data\\Pulse_Analysis' }
+    ]
+  },
+  'V:\\Research\\Veylan_Fragments': {
+    files: [
+      { name: 'fragment_coordinates.dat', type: 'file', icon: '🗺️', size: '31 KB' },
+      { name: 'resonance_spectrum.txt', type: 'file', icon: '📡', size: '19 KB' },
+      { name: 'reconstruction_notes.log', type: 'file', icon: '📓', size: '9 KB' }
+    ],
+    folders: []
+  },
+  'V:\\Research\\Dimensional\\Rift_Models': {
+    files: [
+      { name: 'model_alpha.sim', type: 'file', icon: '⚗️', size: '64 KB' },
+      { name: 'model_beta.sim', type: 'file', icon: '⚗️', size: '71 KB' }
+    ],
+    folders: []
+  },
+  'V:\\Research\\Dimensional\\Frequency_Data': {
+    files: [
+      { name: '0hz_baseline.wav', type: 'file', icon: '🔊', size: '234 KB' },
+      { name: 'veil_resonance.wav', type: 'file', icon: '🔊', size: '189 KB' }
+    ],
+    folders: []
+  },
+  'V:\\Research\\Entity_Data\\Pulse_Analysis': {
+    files: [
+      { name: 'heartbeat_pattern.txt', type: 'file', icon: '📄', size: '23 KB' },
+      { name: 'anomaly_spikes.log', type: 'file', icon: '⚠️', size: '8 KB' }
+    ],
+    folders: []
+  }
 };
 
-function handleTermKey(e){
-  if(e.key!=='Enter')return;
-  var inp=document.getElementById('term-cmd');
-  var cmd=inp.value.trim().toLowerCase();
-  inp.value='';
-  if(!cmd)return;
-  tPrint('tc','ORDER:~$ '+cmd);
-  var res=CMDS[cmd];
-  if(res){res.fn();}
-  else{tPrint('err','unrecognised command — type "help"');}
+let feCurrentPath = 'V:\\Research';
+let feHistory = [];
+
+function feNavigate(path) {
+  if (FILE_SYSTEM[path]) {
+    feHistory.push(feCurrentPath);
+    feCurrentPath = path;
+    feRender();
+  }
 }
 
-// ═══════════════════════════════════════════════════════
-// WINDOWS — draggable
-// ═══════════════════════════════════════════════════════
-function openWin(id){
-  var w=document.getElementById(id);
-  if(!w)return;
-  w.style.display='flex';
-  w.style.zIndex=++zTop;
-  makeDraggable(w);
+function feBack() {
+  if (feHistory.length > 0) {
+    feCurrentPath = feHistory.pop();
+    feRender();
+  }
 }
-function closeWin(id){
-  var w=document.getElementById(id);
-  if(w)w.style.display='none';
+
+function feUp() {
+  const parts = feCurrentPath.split('\\');
+  if (parts.length > 2) {
+    parts.pop();
+    feCurrentPath = parts.join('\\');
+    feHistory = [];
+    feRender();
+  }
 }
-function makeDraggable(el){
-  if(el._drag)return;el._drag=true;
-  var tb=el.querySelector('.win-titlebar');
-  if(!tb)return;
-  var ox=0,oy=0,mx=0,my=0;
-  tb.onmousedown=function(e){
-    if(e.target.tagName==='BUTTON')return;
-    e.preventDefault();
-    mx=e.clientX;my=e.clientY;
-    document.onmousemove=function(e2){
-      ox=mx-e2.clientX;oy=my-e2.clientY;mx=e2.clientX;my=e2.clientY;
-      el.style.top=Math.max(0,el.offsetTop-oy)+'px';
-      el.style.left=Math.max(0,el.offsetLeft-ox)+'px';
-    };
-    document.onmouseup=function(){document.onmousemove=null;document.onmouseup=null;};
+
+function feRender() {
+  const addr = document.getElementById('fe-addr');
+  const sidebar = document.getElementById('fe-sidebar');
+  const main = document.getElementById('fe-main');
+  const statusItems = document.getElementById('fe-status-items');
+
+  if (!addr || !sidebar || !main) return;
+
+  addr.value = feCurrentPath;
+
+  const root = FILE_SYSTEM[feCurrentPath];
+  if (!root) return;
+
+  sidebar.innerHTML = '';
+  Object.keys(FILE_SYSTEM).forEach(path => {
+    if (path.startsWith('V:\\Research') && path !== 'V:\\Research') {
+      const isActive = path === feCurrentPath;
+      const name = path.split('\\').pop();
+      const item = document.createElement('div');
+      item.className = 'fe-sidebar-item' + (isActive ? ' active' : '');
+      item.innerHTML = `📁 ${name}`;
+      item.onclick = () => feNavigate(path);
+      sidebar.appendChild(item);
+    }
+  });
+
+  main.innerHTML = '';
+  let count = 0;
+
+  root.folders.forEach(folder => {
+    const item = document.createElement('div');
+    item.className = 'fe-item';
+    item.innerHTML = `<div class="fe-item-icon">📂</div><div class="fe-item-name">${folder.name}</div>`;
+    item.ondblclick = () => feNavigate(folder.path);
+    main.appendChild(item);
+    count++;
+  });
+
+  root.files.forEach(file => {
+    const item = document.createElement('div');
+    item.className = 'fe-item';
+    item.innerHTML = `<div class="fe-item-icon">${file.icon}</div><div class="fe-item-name">${file.name}</div>`;
+    item.ondblclick = () => showModal(`File: ${file.name}`, `Name: ${file.name}\nPath: ${feCurrentPath}\\${file.name}\nSize: ${file.size}\nType: ${file.type}\n\n[Research data file]\nDouble-click in file explorer to view.`);
+    main.appendChild(item);
+    count++;
+  });
+
+  statusItems.textContent = count + ' objects';
+}
+
+/* ============================================================
+   SCIENTIST-ONLY: NOTEPAD
+   ============================================================ */
+function startNotepad() {
+  const ta = document.getElementById('notepad-text');
+  if (!ta) return;
+  ta.oninput = () => {
+    const words = ta.value.trim().split(/\s+/).filter(w => w).length;
+    document.getElementById('notepad-words').textContent = 'Words: ' + (ta.value.trim() ? words : 0);
+    const lines = ta.value.split('\n');
+    document.getElementById('notepad-status').textContent = `Ln ${lines.length}, Col ${lines[lines.length-1].length+1}`;
   };
 }
 
-// ═══════════════════════════════════════════════════════
-// REALITY & CLOCK
-// ═══════════════════════════════════════════════════════
-function updateClock(){
-  var n=new Date();
-  var t=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')+':'+String(n.getSeconds()).padStart(2,'0');
-  document.getElementById('tb-clock').textContent=t;
-}
+/* ============================================================
+   SCIENTIST-ONLY: ENTITY TRACKER
+   ============================================================ */
+function startEntityTracker() {
+  const canvas = document.getElementById('entity-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let t = 0;
 
-function updateReality(){
-  var rs=document.getElementById('r-stab');
-  rs.textContent=realV.toFixed(1)+'%';
-  rs.className='r-val '+(realV>75?'ok':realV>60?'warn':'crit');
-  var rv=document.getElementById('r-veil');
-  rv.textContent=veilV.toFixed(1)+'%';
-  rv.className='r-val '+(veilV>50?'ok':veilV>30?'warn':'crit');
-  document.getElementById('r-sin').textContent=sinV.toFixed(1)+'% CONTAMINATION';
-  var bs=document.getElementById('r-bar-stab');
-  bs.style.width=realV+'%';bs.style.background=realV>75?'#1a5a8a':realV>60?'#5a4a00':'#8a1a1a';
-  var bv=document.getElementById('r-bar-veil');
-  bv.style.width=veilV+'%';bv.style.background=veilV>50?'#5a4a00':'#8a1a1a';
-  document.getElementById('r-bar-sin').style.width=sinV+'%';
-  var tb=document.getElementById('tb-status');
-  if(realV<40){tb.textContent='REALITY CRITICAL';tb.style.color='#8a1a1a';document.getElementById('r-threat').textContent='THREAT: CRITICAL';}
-  else if(realV<65){tb.textContent='ANOMALY DETECTED';tb.style.color='#8a6000';document.getElementById('r-threat').textContent='THREAT: HIGH';}
-  else{tb.textContent='SYSTEM NOMINAL';tb.style.color='#0f3050';document.getElementById('r-threat').textContent='THREAT: LOW';}
-}
+  const readings = ['Consciousness: FRAGMENTED', 'Observer state: ACTIVE', 'Veylan resonance: 67%', 'Witness pattern: DETECTED'];
 
-// ═══════════════════════════════════════════════════════
-// NOTIFICATIONS
-// ═══════════════════════════════════════════════════════
-function notify(text,cls){
-  var stack=document.getElementById('notify-stack');
-  var n=document.createElement('div');
-  n.className='notify '+(cls||'');n.textContent=text;
-  stack.appendChild(n);
-  setTimeout(function(){if(n.parentNode)n.parentNode.removeChild(n);},5700);
-}
+  setInterval(() => {
+    const el = document.getElementById('entity-readings');
+    if (el) {
+      el.innerHTML = readings.map(r => `<div>▸ ${r}</div>`).join('');
+    }
+  }, 2000);
 
-// ═══════════════════════════════════════════════════════
-// LOGIN & BOOT
-// ═══════════════════════════════════════════════════════
-function doLogin(){
-  var p=document.getElementById('login-pass').value;
-  var ok=['Order_lethal','Orderlethal','order_lethal','ORDER_LETHAL'];
-  if(ok.indexOf(p)>-1){
-    document.getElementById('screen-login').style.display='none';
-    document.getElementById('screen-boot').style.display='flex';
-    runBoot();
-  } else {
-    document.getElementById('login-err').textContent='ACCESS DENIED — INVALID KEY';
+  function drawEntity() {
+    ctx.fillStyle = 'rgba(10,0,20,0.3)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    t += 0.04;
+
+    const cx = canvas.width / 2, cy = canvas.height / 2;
+    const pulse = 1 + Math.sin(t * 2) * 0.1;
+
+    const grd = ctx.createRadialGradient(cx, cy, 0, cx, cy, 60 * pulse);
+    grd.addColorStop(0, 'rgba(150,0,255,0.15)');
+    grd.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = grd; ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 55 * pulse, 25 * pulse, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(180,0,255,${0.6 + Math.sin(t)*0.3})`;
+    ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, 18 * pulse, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(220,100,255,${0.8 + Math.sin(t*1.5)*0.2})`;
+    ctx.lineWidth = 2; ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, 7 * pulse, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255,255,255,${0.7 + Math.sin(t*3)*0.3})`;
+    ctx.fill();
+
+    for (let i = 0; i < 8; i++) {
+      const angle = (i / 8) * Math.PI * 2 + t * 0.5;
+      const len = 20 + Math.sin(t * 3 + i) * 10;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(angle) * 22, cy + Math.sin(angle) * 22);
+      ctx.lineTo(cx + Math.cos(angle) * (22 + len), cy + Math.sin(angle) * (22 + len));
+      ctx.strokeStyle = `rgba(180,80,255,${0.3 + Math.sin(t + i) * 0.2})`;
+      ctx.lineWidth = 1; ctx.stroke();
+    }
+
+    for (let i = 0; i < 12; i++) {
+      const px = cx + Math.cos(t * 0.3 + i * 0.5) * (60 + i * 8);
+      const py = cy + Math.sin(t * 0.4 + i * 0.7) * (20 + i * 4);
+      ctx.beginPath();
+      ctx.arc(px, py, 1.5, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(200,150,255,${0.5 + Math.sin(t + i) * 0.3})`;
+      ctx.fill();
+    }
+
+    requestAnimationFrame(drawEntity);
   }
+  drawEntity();
 }
 
-function runBoot(){
-  var log=document.getElementById('boot-log'),bar=document.getElementById('boot-bar');
-  var msgs=[
-    {t:'ORDER OS v2.3 — INITIALISING',c:'#1a5a8a'},
-    {t:'Loading kernel modules... [OK]',c:'#1a5a8a'},
-    {t:'Checking Veil integrity... [WARNING — 61.2%]',c:'#8a6000'},
-    {t:'Connecting to ORDER Central... [OK]',c:'#1a5a8a'},
-    {t:'Connecting to Lost Star Node... [AUTONOMOUS — NOT RESPONDING TO HQ]',c:'#8a6000'},
-    {t:'Loading archive... [OK] Loading decrypt module... [10 LOCKS ACTIVE]',c:'#4a9abf'},
-    {t:'Cipher types detected: BINARY, ROT-13, HEX, MORSE, VIGENÈRE, ATBASH, A1Z26, XOR, POLYBIUS, COORDINATE',c:'#4a9abf'},
-    {t:'Loading anomaly scanner... [OK]',c:'#4a9abf'},
-    {t:'⬡ SIN-class entity detected in kernel — CANNOT PURGE',c:'#4a1090'},
-    {t:'⬡ VEYLAN, M.R. fragment detected in session memory',c:'#4a1090'},
-    {t:'⬡ NODE 5 RELAY: OFFLINE (14 DAYS)',c:'#8a1a1a'},
-    {t:'SYSTEM READY. INVESTIGATION MODE ACTIVE.',c:'#1a6040'},
-  ];
-  var i=0;
-  function next(){
-    if(i>=msgs.length){
-      setTimeout(function(){
-        document.getElementById('screen-boot').style.display='none';
-        document.getElementById('screen-desktop').style.display='block';
-        renderPuzzles();
-        openWin('win-terminal');
-        tPrint('sys','ORDER SHELL v2.3 — SESSION STARTED');
-        tPrint('ok','Type "help" for available commands.');
-        tPrint('warn','Ten encrypted locks detected. Open DECRYPT module to begin.');
-        tPrint('warn','ANOMALY SCANNER and EVIDENCE BOARD available.');
-        tPrint('sin','Cipher types active: binary, ROT-13, hex, morse, vigenère, atbash, A1Z26, XOR, polybius, coordinates.');
-        startLoop();
-      },700);
+/* ============================================================
+   SCIENTIST-ONLY: DIMENSIONAL MAP
+   ============================================================ */
+function startDimMap() {
+  const canvas = document.getElementById('dim-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let t = 0;
+
+  const fragments = Array.from({length: 12}, (_, i) => ({
+    x: 30 + Math.random() * (canvas.width - 60),
+    y: 20 + Math.random() * (canvas.height - 40),
+    found: i < 7,
+    phase: Math.random() * Math.PI * 2,
+    label: `V-${(i+1).toString().padStart(2,'0')}`
+  }));
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    t += 0.02;
+
+    ctx.strokeStyle = 'rgba(100,0,180,0.15)';
+    ctx.lineWidth = 0.5;
+    for (let x = 0; x < canvas.width; x += 30) {
+      ctx.beginPath(); ctx.moveTo(x + Math.sin(t + x*0.05)*2, 0); ctx.lineTo(x + Math.sin(t + x*0.05)*2, canvas.height); ctx.stroke();
+    }
+    for (let y = 0; y < canvas.height; y += 30) {
+      ctx.beginPath(); ctx.moveTo(0, y + Math.cos(t + y*0.05)*2); ctx.lineTo(canvas.width, y + Math.cos(t + y*0.05)*2); ctx.stroke();
+    }
+
+    const found = fragments.filter(f => f.found);
+    ctx.beginPath();
+    found.forEach((f, i) => {
+      i === 0 ? ctx.moveTo(f.x, f.y) : ctx.lineTo(f.x, f.y);
+    });
+    ctx.strokeStyle = 'rgba(150,0,255,0.3)'; ctx.lineWidth = 1; ctx.stroke();
+
+    fragments.forEach(frag => {
+      const pulse = 1 + Math.sin(t * 2 + frag.phase) * 0.2;
+      if (frag.found) {
+        ctx.beginPath();
+        ctx.arc(frag.x, frag.y, 6 * pulse, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(180,80,255,0.9)'; ctx.fill();
+        ctx.strokeStyle = 'rgba(255,200,255,0.6)'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = 'rgba(220,180,255,0.9)';
+        ctx.font = '8px Courier New';
+        ctx.fillText(frag.label, frag.x + 8, frag.y + 3);
+      } else {
+        ctx.beginPath();
+        ctx.arc(frag.x, frag.y, 3 * pulse, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(100,0,150,${0.3 + Math.sin(t + frag.phase)*0.2})`; ctx.fill();
+        ctx.strokeStyle = 'rgba(100,0,150,0.4)'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = 'rgba(100,0,150,0.5)';
+        ctx.font = '8px Courier New';
+        ctx.fillText('???', frag.x + 6, frag.y + 3);
+      }
+    });
+
+    ctx.fillStyle = 'rgba(200,150,255,0.6)';
+    ctx.font = '9px Courier New';
+    ctx.fillText('VEYLAN SCATTER MAP', 4, 12);
+
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+/* ============================================================
+   GAMES - VOID SNAKE (ENHANCED CONTROLS)
+   ============================================================ */
+let snakeGame = null;
+
+function snakeStart() {
+  const canvas = document.getElementById('snake-canvas');
+  const overlay = document.getElementById('snake-overlay');
+  const controls = document.getElementById('snake-controls');
+  overlay.style.display = 'none';
+  controls.style.display = 'flex';
+  
+  snakeGame = {
+    canvas: canvas,
+    ctx: canvas.getContext('2d'),
+    gridSize: 10,
+    snake: [{x: 5, y: 5}],
+    food: {x: 15, y: 8},
+    direction: {x: 1, y: 0},
+    nextDir: {x: 1, y: 0},
+    score: 0,
+    level: 1,
+    gameOver: false,
+    startTime: Date.now()
+  };
+
+  const keydown = e => {
+    if (e.key === 'ArrowUp' || e.key === 'w') { if (snakeGame.direction.y === 0) snakeGame.nextDir = {x: 0, y: -1}; }
+    if (e.key === 'ArrowDown' || e.key === 's') { if (snakeGame.direction.y === 0) snakeGame.nextDir = {x: 0, y: 1}; }
+    if (e.key === 'ArrowLeft' || e.key === 'a') { if (snakeGame.direction.x === 0) snakeGame.nextDir = {x: -1, y: 0}; }
+    if (e.key === 'ArrowRight' || e.key === 'd') { if (snakeGame.direction.x === 0) snakeGame.nextDir = {x: 1, y: 0}; }
+  };
+  
+  canvas.addEventListener('keydown', keydown);
+  canvas.focus();
+
+  function gameLoop() {
+    if (!snakeGame) return;
+    snakeGame.direction = snakeGame.nextDir;
+    
+    const head = {x: snakeGame.snake[0].x + snakeGame.direction.x, y: snakeGame.snake[0].y + snakeGame.direction.y};
+    
+    if (head.x < 0 || head.x >= 35 || head.y < 0 || head.y >= 22 || snakeGame.snake.some(s => s.x === head.x && s.y === head.y)) {
+      snakeGame.gameOver = true;
+      const elapsed = Math.floor((Date.now() - snakeGame.startTime) / 1000);
+      overlay.innerHTML = `<div class="game-overlay-title">GAME OVER</div><div class="game-overlay-sub">Score: ${snakeGame.score} | Time: ${elapsed}s</div><button class="game-btn" onclick="snakeStart()">▶ RESTART</button>`;
+      overlay.style.display = 'flex';
+      controls.style.display = 'none';
+      canvas.removeEventListener('keydown', keydown);
+      checkGameAchievement('snake', 'score', snakeGame.score);
       return;
     }
-    var d=document.createElement('div');
-    d.style.color=msgs[i].c;d.style.fontSize='11px';d.style.lineHeight='2.1';
-    d.textContent=msgs[i].t;
-    log.appendChild(d);
-    bar.style.width=((i+1)/msgs.length*100)+'%';
-    i++;setTimeout(next,220);
+    
+    snakeGame.snake.unshift(head);
+    if (head.x === snakeGame.food.x && head.y === snakeGame.food.y) {
+      snakeGame.score += 10;
+      snakeGame.level = 1 + Math.floor(snakeGame.score / 50);
+      document.getElementById('snake-score').textContent = snakeGame.score;
+      document.getElementById('snake-lvl').textContent = snakeGame.level;
+      snakeGame.food = {x: Math.floor(Math.random() * 35), y: Math.floor(Math.random() * 22)};
+    } else {
+      snakeGame.snake.pop();
+    }
+    
+    snakeGame.ctx.fillStyle = '#0a0014';
+    snakeGame.ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    snakeGame.ctx.fillStyle = '#00ff00';
+    snakeGame.snake.forEach((seg, i) => {
+      snakeGame.ctx.fillStyle = i === 0 ? '#ffff00' : '#00ff00';
+      snakeGame.ctx.fillRect(seg.x * 10 + 1, seg.y * 10 + 1, 8, 8);
+    });
+    
+    snakeGame.ctx.fillStyle = '#ff00ff';
+    snakeGame.ctx.fillRect(snakeGame.food.x * 10 + 1, snakeGame.food.y * 10 + 1, 8, 8);
+    
+    setTimeout(gameLoop, 150 - snakeGame.level * 10);
   }
-  next();
+  
+  gameLoop();
 }
 
-// ═══════════════════════════════════════════════════════
-// MAIN LOOP
-// ═══════════════════════════════════════════════════════
-function startLoop(){
-  updateClock();updateReality();
-  setInterval(updateClock,1000);
-  setInterval(function(){
-    realV=Math.max(18,realV-Math.random()*0.32);
-    veilV=Math.max(8,veilV-Math.random()*0.22);
-    sinV=Math.min(95,sinV+Math.random()*0.18);
-    updateReality();
-    if(realV<40)addProg('reality_critical',1);
-  },3500);
-  setInterval(function(){
-    document.getElementById('tb-cpu').textContent='CPU: '+Math.round(8+Math.random()*24)+'%';
-  },4000);
-  setTimeout(function(){notify('⬡ SIN presence confirmed in this session','sin');},4000);
-  setTimeout(function(){notify('New message detected in COMMS inbox.');},14000);
-  setTimeout(function(){notify('⬡ VEIL integrity below 55% — monitor closely');},30000);
-  setTimeout(function(){
-    notify('⬡ Anomalous write detected in SYSTEM LOGS','sin');
-    addLog('??:??:??','A new log entry appeared. No process claimed it.','sin');
-  },50000);
-  setTimeout(function(){notify('⬡ Session overlap with VEYLAN M.R. increasing','sin');},80000);
-  setTimeout(function(){
-    notify('⬡ Cipher lock 05 origin: THE CREATOR WATCHES','sin');
-    addLog('??:??:??','Someone encoded that message before ORDER existed.','sin');
-  },120000);
+function snakeMove(dir) {
+  if (!snakeGame) return;
+  if (dir === 'up' && snakeGame.direction.y === 0) snakeGame.nextDir = {x: 0, y: -1};
+  if (dir === 'down' && snakeGame.direction.y === 0) snakeGame.nextDir = {x: 0, y: 1};
+  if (dir === 'left' && snakeGame.direction.x === 0) snakeGame.nextDir = {x: -1, y: 0};
+  if (dir === 'right' && snakeGame.direction.x === 0) snakeGame.nextDir = {x: 1, y: 0};
 }
 
-document.getElementById('login-pass').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin();});
+/* ============================================================
+   GAMES - STAR MEMORY
+   ============================================================ */
+let memGame = null;
+
+function memStart() {
+  const grid = document.getElementById('mem-grid');
+  const overlay = document.getElementById('mem-overlay');
+  overlay.style.display = 'none';
+  
+  const symbols = ['🌟', '💫', '✨', '🌠', '🌌', '🔮', '👁️', '💎'];
+  const cards = [...symbols, ...symbols].sort(() => Math.random() - 0.5);
+  
+  memGame = {
+    cards: cards.map((sym, i) => ({id: i, symbol: sym, flipped: false, matched: false})),
+    flipped: [],
+    pairs: 0,
+    moves: 0,
+    time: 0,
+    gameActive: true,
+    startTime: Date.now()
+  };
+  
+  grid.innerHTML = '';
+  cards.forEach((sym, i) => {
+    const card = document.createElement('div');
+    card.className = 'mem-card';
+    card.textContent = '?';
+    card.onclick = () => memFlip(i);
+    card.id = 'mem-' + i;
+    grid.appendChild(card);
+  });
+  
+  const timer = setInterval(() => {
+    if (!memGame) { clearInterval(timer); return; }
+    memGame.time++;
+    document.getElementById('mem-time').textContent = memGame.time + 's';
+  }, 1000);
+}
+
+function memFlip(idx) {
+  if (!memGame || !memGame.gameActive || memGame.flipped.includes(idx) || memGame.cards[idx].matched) return;
+  
+  const card = document.getElementById('mem-' + idx);
+  memGame.cards[idx].flipped = true;
+  card.textContent = memGame.cards[idx].symbol;
+  card.classList.add('flipped');
+  
+  memGame.flipped.push(idx);
+  
+  if (memGame.flipped.length === 2) {
+    memGame.moves++;
+    document.getElementById('mem-moves').textContent = memGame.moves;
+    
+    if (memGame.cards[memGame.flipped[0]].symbol === memGame.cards[memGame.flipped[1]].symbol) {
+      memGame.cards[memGame.flipped[0]].matched = true;
+      memGame.cards[memGame.flipped[1]].matched = true;
+      document.getElementById('mem-' + memGame.flipped[0]).classList.add('matched');
+      document.getElementById('mem-' + memGame.flipped[1]).classList.add('matched');
+      memGame.pairs++;
+      document.getElementById('mem-pairs').textContent = memGame.pairs;
+      memGame.flipped = [];
+      
+      if (memGame.pairs === 8) {
+        memGame.gameActive = false;
+        const elapsed = Math.floor((Date.now() - memGame.startTime) / 1000);
+        const overlay = document.getElementById('mem-overlay');
+        overlay.innerHTML = `<div class="game-overlay-title">YOU WIN!</div><div class="game-overlay-sub">Moves: ${memGame.moves} | Time: ${elapsed}s</div><button class="game-btn" onclick="memStart()">▶ RESTART</button>`;
+        overlay.style.display = 'flex';
+        checkGameAchievement('memory', 'time', elapsed);
+        checkGameAchievement('memory', 'moves', memGame.moves);
+      }
+    } else {
+      memGame.gameActive = false;
+      setTimeout(() => {
+        if (!memGame) return;
+        document.getElementById('mem-' + memGame.flipped[0]).textContent = '?';
+        document.getElementById('mem-' + memGame.flipped[0]).classList.remove('flipped');
+        document.getElementById('mem-' + memGame.flipped[1]).textContent = '?';
+        document.getElementById('mem-' + memGame.flipped[1]).classList.remove('flipped');
+        memGame.cards[memGame.flipped[0]].flipped = false;
+        memGame.cards[memGame.flipped[1]].flipped = false;
+        memGame.flipped = [];
+        memGame.gameActive = true;
+      }, 1000);
+    }
+  }
+}
+
+/* ============================================================
+   GAMES - VEIL BREAKER
+   ============================================================ */
+let brkGame = null;
+
+function brkStart() {
+  const canvas = document.getElementById('brk-canvas');
+  const overlay = document.getElementById('brk-overlay');
+  overlay.style.display = 'none';
+  
+  brkGame = {
+    canvas: canvas,
+    ctx: canvas.getContext('2d'),
+    paddle: {x: 150, y: 290, w: 60, h: 10},
+    ball: {x: 180, y: 270, r: 4, vx: 3, vy: -3},
+    bricks: [],
+    score: 0,
+    lives: 3,
+    level: 1,
+    gameActive: true,
+    startTime: Date.now()
+  };
+  
+  for (let row = 0; row < 3; row++) {
+    for (let col = 0; col < 8; col++) {
+      brkGame.bricks.push({
+        x: col * 44 + 2,
+        y: row * 18 + 10,
+        w: 40,
+        h: 14,
+        active: true,
+        color: ['#ff00ff', '#00ffff', '#ffff00'][row]
+      });
+    }
+  }
+  
+  const mousemove = e => {
+    const rect = canvas.getBoundingClientRect();
+    brkGame.paddle.x = Math.max(0, Math.min(e.clientX - rect.left - 30, canvas.width - 60));
+  };
+  
+  canvas.addEventListener('mousemove', mousemove);
+  
+  function gameLoop() {
+    if (!brkGame) return;
+    
+    brkGame.ball.x += brkGame.ball.vx;
+    brkGame.ball.y += brkGame.ball.vy;
+    
+    if (brkGame.ball.x - brkGame.ball.r < 0 || brkGame.ball.x + brkGame.ball.r > canvas.width) {
+      brkGame.ball.vx *= -1;
+    }
+    if (brkGame.ball.y - brkGame.ball.r < 0) {
+      brkGame.ball.vy *= -1;
+    }
+    
+    if (brkGame.ball.y + brkGame.ball.r > brkGame.paddle.y &&
+        brkGame.ball.y - brkGame.ball.r < brkGame.paddle.y + brkGame.paddle.h &&
+        brkGame.ball.x > brkGame.paddle.x &&
+        brkGame.ball.x < brkGame.paddle.x + brkGame.paddle.w) {
+      brkGame.ball.vy *= -1;
+    }
+    
+    brkGame.bricks.forEach(brick => {
+      if (!brick.active) return;
+      if (brkGame.ball.x > brick.x && brkGame.ball.x < brick.x + brick.w &&
+          brkGame.ball.y > brick.y && brkGame.ball.y < brick.y + brick.h) {
+        brick.active = false;
+        brkGame.ball.vy *= -1;
+        brkGame.score += 10;
+        document.getElementById('brk-score').textContent = brkGame.score;
+      }
+    });
+    
+    if (brkGame.ball.y > canvas.height) {
+      brkGame.lives--;
+      document.getElementById('brk-lives').textContent = brkGame.lives;
+      if (brkGame.lives <= 0) {
+        brkGame.gameActive = false;
+        overlay.innerHTML = `<div class="game-overlay-title">GAME OVER</div><div class="game-overlay-sub">Score: ${brkGame.score}</div><button class="game-btn" onclick="brkStart()">▶ RESTART</button>`;
+        overlay.style.display = 'flex';
+        canvas.removeEventListener('mousemove', mousemove);
+        checkGameAchievement('breaker', 'score', brkGame.score);
+        return;
+      } else {
+        brkGame.ball = {x: 180, y: 270, r: 4, vx: 3, vy: -3};
+      }
+    }
+    
+    if (brkGame.bricks.filter(b => b.active).length === 0) {
+      brkGame.level++;
+      checkGameAchievement('breaker', 'level', brkGame.level);
+      document.getElementById('brk-lvl').textContent = brkGame.level;
+      for (let row = 0; row < 3; row++) {
+        for (let col = 0; col < 8; col++) {
+          brkGame.bricks.push({
+            x: col * 44 + 2,
+            y: row * 18 + 10,
+            w: 40,
+            h: 14,
+            active: true,
+            color: ['#ff00ff', '#00ffff', '#ffff00'][row]
+          });
+        }
+      }
+    }
+    
+    brkGame.ctx.fillStyle = '#0a0014';
+    brkGame.ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    brkGame.ctx.fillStyle = '#00ff00';
+    brkGame.ctx.fillRect(brkGame.paddle.x, brkGame.paddle.y, brkGame.paddle.w, brkGame.paddle.h);
+    
+    brkGame.ctx.fillStyle = '#ffff00';
+    brkGame.ctx.beginPath();
+    brkGame.ctx.arc(brkGame.ball.x, brkGame.ball.y, brkGame.ball.r, 0, Math.PI * 2);
+    brkGame.ctx.fill();
+    
+    brkGame.bricks.forEach(brick => {
+      if (brick.active) {
+        brkGame.ctx.fillStyle = brick.color;
+        brkGame.ctx.fillRect(brick.x, brick.y, brick.w, brick.h);
+      }
+    });
+    
+    requestAnimationFrame(gameLoop);
+  }
+  
+  gameLoop();
+}
+
+/* ============================================================
+   WINDOW MANAGEMENT
+   ============================================================ */
+function showWindow(id) {
+  const w = document.getElementById(id);
+  if (!w) return;
+  w.style.display = 'flex';
+  document.querySelectorAll('.classic-window').forEach(win => win.style.zIndex = 50);
+  w.style.zIndex = 60;
+  state.openWindows.add(id);
+  const btn = document.getElementById('tbtn-' + id);
+  if (btn) btn.classList.add('active');
+  document.getElementById('start-menu').style.display = 'none';
+}
+
+function closeWindow(id) {
+  const w = document.getElementById(id);
+  if (w) w.style.display = 'none';
+  state.openWindows.delete(id);
+  const btn = document.getElementById('tbtn-' + id);
+  if (btn) btn.classList.remove('active');
+}
+
+function minimizeWindow(id) {
+  closeWindow(id);
+}
+
+function maximizeWindow(id) {
+  const w = document.getElementById(id);
+  if (!w) return;
+  if (w.dataset.maximized === '1') {
+    w.style.left = w.dataset.ox; w.style.top = w.dataset.oy;
+    w.style.width = w.dataset.ow; w.style.height = w.dataset.oh;
+    w.dataset.maximized = '0';
+  } else {
+    w.dataset.ox = w.style.left; w.dataset.oy = w.style.top;
+    w.dataset.ow = w.style.width; w.dataset.oh = w.style.height;
+    w.style.left = '0'; w.style.top = '0';
+    w.style.width = '100vw'; w.style.height = 'calc(100vh - 28px)';
+    w.dataset.maximized = '1';
+  }
+}
+
+function makeDraggable() {
+  document.querySelectorAll('.classic-window').forEach(win => {
+    const titleBar = win.querySelector('.title-bar');
+    if (!titleBar) return;
+    let ox = 0, oy = 0;
+    titleBar.addEventListener('mousedown', e => {
+      if (e.target.tagName === 'BUTTON') return;
+      document.querySelectorAll('.classic-window').forEach(w => w.style.zIndex = 50);
+      win.style.zIndex = 60;
+      ox = e.clientX - win.offsetLeft;
+      oy = e.clientY - win.offsetTop;
+      const move = e => {
+        win.style.left = Math.max(0, e.clientX - ox) + 'px';
+        win.style.top = Math.max(0, e.clientY - oy) + 'px';
+      };
+      document.addEventListener('mousemove', move);
+      document.addEventListener('mouseup', () => document.removeEventListener('mousemove', move), { once: true });
+    });
+  });
+}
+
+/* ============================================================
+   MODAL
+   ============================================================ */
+function showModal(title, content) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-text').textContent = content;
+  const tb = document.getElementById('modal-titlebar');
+  if (state.role === 'sci') tb.classList.add('sci-title');
+  else tb.classList.remove('sci-title');
+  document.getElementById('modal-overlay').style.display = 'flex';
+}
+function closeModal() {
+  document.getElementById('modal-overlay').style.display = 'none';
+}
+document.getElementById('modal-overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+});
+
+/* ============================================================
+   TOASTS
+   ============================================================ */
+function showToast(msg, duration) {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  t.onclick = () => t.remove();
+  c.appendChild(t);
+  setTimeout(() => {
+    t.style.animation = 'toastOut 0.3s forwards';
+    setTimeout(() => t.remove(), 300);
+  }, duration || 3000);
+}
+
+const TECH_TOASTS = [
+  '⚠️ Veil fluctuation detected in sector 7.',
+  '📡 Incoming signal from unknown node.',
+  '🔴 Archive file accessed outside normal hours.',
+  '⬛ Terminal session anomaly logged.',
+  '🌐 Entity pulse interval decreasing.',
+];
+const SCI_TOASTS = [
+  '🔮 Veylan fragment resonance detected.',
+  '👁️ Observer activity spike — check entity tracker.',
+  '💫 Dimensional rift recorded in northeast quadrant.',
+  '📓 Consider logging this in your lab notes.',
+  '🌌 SIN watching from dimension 7.',
+  '🏆 Achievement unlocked — Check your score!',
+  '🐍 The void hungers. Feed it.',
+  '🌟 Patterns align. Consciousness echoes.',
+];
+
+function randomToast() {
+  const pool = state.role === 'sci' ? SCI_TOASTS : TECH_TOASTS;
+  showToast(pool[Math.floor(Math.random() * pool.length)], 5000);
+}
+
+/* ============================================================
+   CLOCK / UPTIME
+   ============================================================ */
+function updateSystemTray() {
+  const vol = document.getElementById('tray-volume');
+  const net = document.getElementById('tray-network');
+  const bat = document.getElementById('tray-battery');
+  
+  if (vol) {
+    const volLevel = Math.round(Math.random() * 100);
+    vol.title = `Volume: ${volLevel}%`;
+    vol.textContent = volLevel > 60 ? '🔊' : volLevel > 0 ? '🔉' : '🔇';
+  }
+  
+  if (net) {
+    const signal = Math.round(60 + Math.random() * 40);
+    net.title = `Network: ${signal}%`;
+    net.style.opacity = signal > 70 ? '1' : '0.6';
+  }
+  
+  if (bat) {
+    const battery = Math.round(40 + Math.random() * 60);
+    bat.title = `Battery: ${battery}%`;
+    if (battery < 20) bat.textContent = '🪫';
+    else if (battery < 50) bat.textContent = '🔋';
+    else bat.textContent = '🔋';
+  }
+}
+function updateClock() {
+  const now = new Date();
+  let h = now.getHours();
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const ap = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  document.getElementById('clock').textContent = `${h}:${m} ${ap}`;
+
+  const sig = document.getElementById('signal-strength');
+  if (sig) {
+    const pct = Math.round(80 + Math.sin(Date.now()/8000) * 15);
+    sig.textContent = 'Strength: ' + pct + '%';
+  }
+}
+
+function uptimeTick() {
+  state.uptime++;
+  const h = String(Math.floor(state.uptime / 3600)).padStart(2,'0');
+  const m = String(Math.floor((state.uptime % 3600) / 60)).padStart(2,'0');
+  const s = String(state.uptime % 60).padStart(2,'0');
+  const el = document.getElementById('uptime');
+  if (el) el.textContent = `${h}:${m}:${s}`;
+}
+
+/* ============================================================
+   LOG OFF
+   ============================================================ */
+function logOff() {
+  document.getElementById('desktop').style.display = 'none';
+  document.getElementById('taskbar').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('username').value = '';
+  document.getElementById('password').value = '';
+  document.getElementById('login-error').textContent = '';
+  previewUser('');
+  if (bgAnimId) cancelAnimationFrame(bgAnimId);
+  bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+  document.getElementById('desktop-bg').className = 'bg-tech';
+  state = { user:null, role:null, secretsFound:0, puzzlesSolved:0, startTime:null, openWindows:new Set(), uptime:0, gameAchievements: { snake50: false, snake100: false, snake200: false, mem_fast: false, brk_score100: false, brk_level2: false } };
+  document.getElementById('username').focus();
+  DATA.puzzles.forEach(p => p.solved = false);
+  snakeGame = null;
+  memGame = null;
+  brkGame = null;
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+document.getElementById('username').focus();
 </script>
 </body>
 </html>
