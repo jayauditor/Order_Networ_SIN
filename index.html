@@ -2,7 +2,10 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#020b18">
 <title>LOST STAR NODE - Secure Terminal</title>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -481,6 +484,456 @@ html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Courier 
   text-align: center;
   animation: slideIn 0.5s ease-out;
 }
+
+/* === RESPONSIVE DESIGN === */
+@media (max-width: 1024px) {
+  .classic-window {
+    max-width: 95vw !important;
+    max-height: 95vh !important;
+  }
+  
+  .desktop-icon {
+    width: 60px;
+    font-size: 9px;
+  }
+  
+  .desktop-icon-img {
+    font-size: 24px;
+  }
+  
+  .desktop-icon-label {
+    font-size: 8px;
+  }
+}
+
+@media (max-width: 768px) {
+  html, body { font-size: 14px; }
+  
+  #taskbar {
+    height: 32px !important;
+  }
+  
+  .start-button {
+    padding: 3px 6px;
+    font-size: 10px;
+    min-width: 45px;
+  }
+  
+  .taskbar-btn {
+    padding: 3px 5px;
+    font-size: 9px;
+    max-width: 80px;
+  }
+  
+  .clock {
+    font-size: 9px;
+    padding: 2px 4px;
+    min-width: 60px;
+  }
+  
+  .tray-icon {
+    font-size: 10px;
+  }
+  
+  .classic-window {
+    position: fixed !important;
+    width: 95vw !important;
+    height: auto !important;
+    max-height: 80vh !important;
+    left: 2.5vw !important;
+    top: 10vh !important;
+    z-index: 60 !important;
+  }
+  
+  .window-body {
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+  
+  .desktop-icon {
+    width: 50px;
+  }
+  
+  .desktop-icon-img {
+    font-size: 20px;
+  }
+  
+  .desktop-icon-label {
+    font-size: 7px;
+  }
+  
+  .title-bar {
+    font-size: 10px;
+  }
+  
+  .window-button {
+    width: 14px;
+    height: 12px;
+    font-size: 9px;
+  }
+  
+  .game-canvas {
+    width: 100% !important;
+    height: auto !important;
+  }
+  
+  .snake-controls {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px;
+    width: 100%;
+  }
+  
+  .snake-btn {
+    padding: 8px;
+    min-width: 40px;
+    height: 40px;
+    font-size: 12px;
+  }
+  
+  .mem-card {
+    width: 60px;
+    height: 60px;
+    font-size: 24px;
+  }
+  
+  .modal-window {
+    width: 90vw !important;
+  }
+  
+  .modal-content {
+    max-height: 50vh;
+    font-size: 10px;
+  }
+  
+  .form-label {
+    font-size: 10px;
+  }
+  
+  .classic-input {
+    font-size: 12px;
+  }
+  
+  .login-window {
+    width: 90vw;
+    max-width: 400px;
+  }
+  
+  .photo-grid {
+    grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+  }
+  
+  .fe-sidebar {
+    width: 100px;
+    min-width: 100px;
+  }
+  
+  .fe-item {
+    width: 70px;
+  }
+  
+  .start-menu {
+    width: 180px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  html, body { font-size: 12px; }
+  
+  #taskbar {
+    height: 36px !important;
+    gap: 1px;
+  }
+  
+  .start-button {
+    padding: 4px 8px;
+    font-size: 9px;
+    min-width: 40px;
+  }
+  
+  .taskbar-btn {
+    padding: 4px 4px;
+    font-size: 8px;
+    max-width: 60px;
+  }
+  
+  .clock {
+    font-size: 8px;
+    padding: 2px 3px;
+    min-width: 50px;
+  }
+  
+  .tray-section {
+    gap: 2px;
+    padding: 2px 3px;
+  }
+  
+  .tray-icon {
+    font-size: 10px;
+    min-width: 16px;
+  }
+  
+  .classic-window {
+    width: 100vw !important;
+    height: 100vh !important;
+    max-height: 100vh !important;
+    left: 0 !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    border-radius: 0 !important;
+  }
+  
+  .window-body {
+    max-height: calc(100vh - 100px);
+  }
+  
+  .desktop-icon {
+    display: none;
+  }
+  
+  #login-screen {
+    padding: 20px;
+  }
+  
+  .login-window {
+    width: 100vw;
+    max-width: 100%;
+    border-radius: 0;
+  }
+  
+  .login-form {
+    padding: 12px;
+  }
+  
+  .form-group {
+    margin-bottom: 10px;
+  }
+  
+  .button-group {
+    flex-direction: column;
+    gap: 6px;
+  }
+  
+  .classic-button {
+    width: 100%;
+    margin: 4px 0;
+  }
+  
+  .title-bar {
+    font-size: 9px;
+    padding: 2px 3px;
+  }
+  
+  .window-button {
+    width: 13px;
+    height: 11px;
+    font-size: 8px;
+    margin: 0 2px;
+  }
+  
+  .title-bar-text {
+    font-size: 9px;
+    padding: 1px;
+  }
+  
+  .fe-toolbar {
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+  
+  .fe-addr {
+    font-size: 9px;
+    padding: 2px 3px;
+  }
+  
+  .fe-sidebar {
+    display: none;
+  }
+  
+  .fe-main {
+    width: 100%;
+  }
+  
+  .fe-item {
+    width: 60px;
+    padding: 4px 2px;
+  }
+  
+  .snake-btn {
+    padding: 6px;
+    min-width: 35px;
+    height: 35px;
+    font-size: 11px;
+  }
+  
+  .mem-card {
+    width: 50px;
+    height: 50px;
+    font-size: 20px;
+  }
+  
+  .mem-grid {
+    gap: 4px !important;
+    padding: 6px !important;
+  }
+  
+  .game-score {
+    font-size: 9px;
+    padding: 2px 4px;
+  }
+  
+  .game-overlay-title {
+    font-size: 16px;
+  }
+  
+  .game-overlay-sub {
+    font-size: 10px;
+  }
+  
+  .game-btn {
+    padding: 4px 10px;
+    font-size: 10px;
+  }
+  
+  .modal-window {
+    width: 100vw !important;
+    border-radius: 0;
+  }
+  
+  .modal-content {
+    max-height: 60vh;
+    font-size: 9px;
+  }
+  
+  .modal-buttons {
+    padding: 6px;
+  }
+  
+  .photo-grid {
+    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+    gap: 4px;
+    padding: 4px;
+  }
+  
+  .photo-thumb {
+    font-size: 28px;
+  }
+  
+  .photo-large {
+    font-size: 80px;
+  }
+  
+  .start-menu {
+    width: 160px !important;
+    bottom: 36px !important;
+  }
+  
+  .start-item {
+    padding: 3px 6px;
+    font-size: 10px;
+  }
+  
+  .widget-panel {
+    padding: 4px;
+    margin: 2px 0;
+  }
+  
+  .terminal-output {
+    height: 80px;
+    font-size: 9px;
+  }
+  
+  #notepad-text {
+    height: 150px;
+    font-size: 10px;
+  }
+  
+  .form-label {
+    font-size: 9px;
+  }
+  
+  .classic-input {
+    font-size: 11px;
+    padding: 3px 3px;
+  }
+}
+
+/* Touch device optimizations */
+@media (hover: none) and (pointer: coarse) {
+  button, .classic-button, .taskbar-btn, .snake-btn, .mem-card {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  
+  .classic-button {
+    padding: 6px 14px;
+    font-size: 12px;
+  }
+  
+  .taskbar-btn {
+    padding: 4px 8px;
+    font-size: 10px;
+  }
+  
+  .snake-btn {
+    padding: 10px;
+    min-width: 50px;
+    height: 50px;
+    font-size: 14px;
+  }
+  
+  .mem-card {
+    width: 70px;
+    height: 70px;
+    font-size: 32px;
+  }
+  
+  .desktop-icon {
+    padding: 8px;
+  }
+  
+  .file-item {
+    padding: 8px;
+    margin: 4px 0;
+  }
+  
+  .classic-input {
+    padding: 6px;
+    font-size: 14px;
+  }
+}
+
+/* Landscape orientation */
+@media (max-height: 500px) {
+  #taskbar {
+    height: 28px !important;
+  }
+  
+  .classic-window {
+    max-height: 90vh !important;
+  }
+  
+  .window-body {
+    max-height: 70vh !important;
+  }
+  
+  .desktop-icon {
+    width: 45px;
+  }
+  
+  .desktop-icon-img {
+    font-size: 18px;
+    margin-bottom: 2px;
+  }
+}
+
+/* Print styles */
+@media print {
+  #taskbar, #start-menu, .desktop-icon {
+    display: none !important;
+  }
+}
 </style>
 </head>
 <body>
@@ -666,9 +1119,15 @@ html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Courier 
     </div>
     <div class="window-body" style="padding:4px;">
       <div class="terminal-output" id="terminal-log"></div>
-      <div style="display:flex;align-items:center;margin-top:4px;gap:4px;">
+      <div style="display:flex;align-items:center;margin-top:4px;gap:4px;flex-wrap:wrap;">
         <span style="font-size:10px;color:#000080;font-family:'Courier New',monospace;">C:\&gt;</span>
-        <input class="classic-input" id="terminal-input" type="text" placeholder="Type command..." style="margin:0;flex:1;" onkeydown="handleTermCmd(event)">
+        <input class="classic-input" id="terminal-input" type="text" placeholder="Type command..." style="margin:0;flex:1;min-width:150px;" onkeydown="handleTermCmd(event)">
+      </div>
+      <div id="terminal-helpers" style="display:flex;gap:2px;margin-top:4px;flex-wrap:wrap;">
+        <button class="classic-button" style="margin:0;padding:2px 6px;font-size:9px;" onclick="runTermCmd('help')">help</button>
+        <button class="classic-button" style="margin:0;padding:2px 6px;font-size:9px;" onclick="runTermCmd('ls')">ls</button>
+        <button class="classic-button" style="margin:0;padding:2px 6px;font-size:9px;" onclick="runTermCmd('status')">status</button>
+        <button class="classic-button" style="margin:0;padding:2px 6px;font-size:9px;" onclick="runTermCmd('clear')">clear</button>
       </div>
     </div>
     <div class="window-footer">
@@ -1444,9 +1903,20 @@ function solvePuzzle(i) {
     renderDecrypt();
     updateTruth();
     showToast('✓ Cipher solved: ' + puzzle.name, 3000);
+    // Auto-scroll on mobile
+    if (window.innerWidth < 768) {
+      setTimeout(() => {
+        const list = document.getElementById('decrypt-list');
+        if (list) list.scrollTop = list.scrollHeight;
+      }, 100);
+    }
   } else {
     const res = document.getElementById(`result-${i}`);
-    if (res) { res.textContent = '✗ Incorrect — try again'; }
+    if (res) { 
+      res.textContent = '✗ Incorrect — try again'; 
+      res.style.animation = 'none';
+      setTimeout(() => { res.style.animation = 'slideIn 0.3s ease-out'; }, 10);
+    }
   }
 }
 
@@ -1682,6 +2152,10 @@ function handleTermCmd(e) {
   const cmd = input.value.trim().toLowerCase();
   input.value = '';
   if (!cmd) return;
+  runTermCmd(cmd);
+}
+
+function runTermCmd(cmd) {
   addTermLine('C:\\> ' + cmd, '#ffffff');
   const fn = DATA.terminalCmds[cmd];
   if (fn) {
@@ -2037,6 +2511,11 @@ function snakeStart() {
   overlay.style.display = 'none';
   controls.style.display = 'flex';
   
+  // Responsive canvas sizing
+  const windowWidth = window.innerWidth;
+  const baseCanvasWidth = Math.min(356, Math.floor(windowWidth * 0.9));
+  const baseCanvasHeight = Math.floor(baseCanvasWidth * 0.625);
+  
   snakeGame = {
     canvas: canvas,
     ctx: canvas.getContext('2d'),
@@ -2048,7 +2527,9 @@ function snakeStart() {
     score: 0,
     level: 1,
     gameOver: false,
-    startTime: Date.now()
+    startTime: Date.now(),
+    maxX: Math.floor(baseCanvasWidth / 10),
+    maxY: Math.floor(baseCanvasHeight / 10)
   };
 
   const keydown = e => {
@@ -2067,7 +2548,7 @@ function snakeStart() {
     
     const head = {x: snakeGame.snake[0].x + snakeGame.direction.x, y: snakeGame.snake[0].y + snakeGame.direction.y};
     
-    if (head.x < 0 || head.x >= 35 || head.y < 0 || head.y >= 22 || snakeGame.snake.some(s => s.x === head.x && s.y === head.y)) {
+    if (head.x < 0 || head.x >= snakeGame.maxX || head.y < 0 || head.y >= snakeGame.maxY || snakeGame.snake.some(s => s.x === head.x && s.y === head.y)) {
       snakeGame.gameOver = true;
       const elapsed = Math.floor((Date.now() - snakeGame.startTime) / 1000);
       overlay.innerHTML = `<div class="game-overlay-title">GAME OVER</div><div class="game-overlay-sub">Score: ${snakeGame.score} | Time: ${elapsed}s</div><button class="game-btn" onclick="snakeStart()">▶ RESTART</button>`;
@@ -2084,7 +2565,7 @@ function snakeStart() {
       snakeGame.level = 1 + Math.floor(snakeGame.score / 50);
       document.getElementById('snake-score').textContent = snakeGame.score;
       document.getElementById('snake-lvl').textContent = snakeGame.level;
-      snakeGame.food = {x: Math.floor(Math.random() * 35), y: Math.floor(Math.random() * 22)};
+      snakeGame.food = {x: Math.floor(Math.random() * snakeGame.maxX), y: Math.floor(Math.random() * snakeGame.maxY)};
     } else {
       snakeGame.snake.pop();
     }
@@ -2245,7 +2726,14 @@ function brkStart() {
     brkGame.paddle.x = Math.max(0, Math.min(e.clientX - rect.left - 30, canvas.width - 60));
   };
   
+  const touchmove = e => {
+    const rect = canvas.getBoundingClientRect();
+    const touch = e.touches[0];
+    brkGame.paddle.x = Math.max(0, Math.min(touch.clientX - rect.left - 30, canvas.width - 60));
+  };
+  
   canvas.addEventListener('mousemove', mousemove);
+  canvas.addEventListener('touchmove', touchmove, { passive: true });
   
   function gameLoop() {
     if (!brkGame) return;
@@ -2286,6 +2774,7 @@ function brkStart() {
         overlay.innerHTML = `<div class="game-overlay-title">GAME OVER</div><div class="game-overlay-sub">Score: ${brkGame.score}</div><button class="game-btn" onclick="brkStart()">▶ RESTART</button>`;
         overlay.style.display = 'flex';
         canvas.removeEventListener('mousemove', mousemove);
+        canvas.removeEventListener('touchmove', touchmove);
         checkGameAchievement('breaker', 'score', brkGame.score);
         return;
       } else {
@@ -2534,6 +3023,55 @@ function logOff() {
    INIT
    ============================================================ */
 document.getElementById('username').focus();
+
+// Handle window resize for responsive design
+window.addEventListener('resize', () => {
+  if (bgCanvas) {
+    bgCanvas.width = window.innerWidth;
+    bgCanvas.height = window.innerHeight;
+  }
+});
+
+// Handle orientation change
+window.addEventListener('orientationchange', () => {
+  setTimeout(() => {
+    if (bgCanvas) {
+      bgCanvas.width = window.innerWidth;
+      bgCanvas.height = window.innerHeight;
+    }
+  }, 100);
+});
+
+// Prevent zoom on iOS
+document.addEventListener('touchmove', (e) => {
+  if (e.touches.length > 1) {
+    e.preventDefault();
+  }
+}, { passive: false });
+
+// Prevent double tap zoom
+let lastTouchEnd = 0;
+document.addEventListener('touchend', (e) => {
+  const now = Date.now();
+  if (now - lastTouchEnd <= 300) {
+    e.preventDefault();
+  }
+  lastTouchEnd = now;
+}, false);
+
+// Detect device type for UI adjustments
+const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+const isTablet = /iPad|Android/i.test(navigator.userAgent);
+const isTouchDevice = () => {
+  return (('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || (navigator.msMaxTouchPoints > 0));
+};
+
+// Add device indicator to state
+if (isMobile && !isTablet) {
+  document.body.style.fontSize = '14px';
+} else if (isTablet) {
+  document.body.style.fontSize = '13px';
+}
 </script>
 </body>
 </html>
